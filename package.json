@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node tests/ocr-review.test.cjs && node tests/ocr-backup.test.cjs"
+    "test": "node tests/ocr-review.test.cjs && node tests/ocr-backup.test.cjs && node tests/ocr-catalog.test.cjs"
   },
   "dependencies": {
     "tesseract.js": "6.0.1",
