@@ -22,3 +22,9 @@ A.deepEqual(E.quantityConsensus(q('1.2M',99),q('1200000',99)),{count:null,confid
 A.equal(E.readInteger('1,23'),null);
 A.equal(E.readInteger('0'),0);
 console.log('PASS: dual-reading agreement, disagreement rejection, confidence and strict integer checks');
+
+A.deepEqual(E.normalizedTileDimensions(738,1600),{w:880,h:1908});
+A.deepEqual(E.normalizedTileDimensions(872,1478),{w:872,h:1478});
+A.deepEqual(E.normalizedTileDimensions(400,100000),{w:400,h:100000});
+A.deepEqual(E.normalizedTileDimensions(300,600),{w:300,h:600});
+console.log('PASS: proportional phone normalization and bounded dimensions');

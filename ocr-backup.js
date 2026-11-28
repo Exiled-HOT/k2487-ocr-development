@@ -76,6 +76,19 @@ function matchAligned(p,box,catalog){
  const ranked=[...best.values()].sort((a,b)=>a.d-b.d);return ranked.length&&ranked[0].d<=.028&&(!ranked[1]||ranked[1].d-ranked[0].d>=.012)?ranked[0].entry:null
 }
 
+// Preserve original training-sized captures. Upsample narrower phone captures
+// to the training width without distorting aspect ratio or changing matcher thresholds.
+function normalizedTileDimensions(w,h){
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<400||w>=800||h<=0)return {w,h};
+ const nh=Math.round(h*880/w);
+ return 880*nh<=32000000?{w:880,h:nh}:{w,h};
+}
+function normalizeTileImage(image){
+ const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight,d=normalizedTileDimensions(w,h);
+ if(d.w===w&&d.h===h)return image;
+ const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const ctx=c.getContext('2d');
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,c.width,c.height);return c;
+}
 function imagePixels(image){const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);return {data:ctx.getImageData(0,0,w,h).data,w,h}}
 function autoTiles(image){const p=imagePixels(image);return autoTilesPixels(p.data,p.w,p.h)}
 function tileFeaturesPixels(p,box){const out=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const u=(i+.5)/16,v=(j+.5)/16;if(v>.75&&u>.36||v<.18&&u>.80){out.push(128,128,128);continue}const x=Math.min(p.w-1,Math.floor(box.x+u*box.w)),y=Math.min(p.h-1,Math.floor(box.y+v*box.h)),k=(y*p.w+x)*4;out.push(p.data[k],p.data[k+1],p.data[k+2])}return out}
@@ -175,7 +188,7 @@ return worker;}
   for(let i=0;i<images.length;i++){
    const image=await decode(images[i].file);
    try{
-    const automatic=cfg.descriptor==='tile-mask-v1',pixels=automatic?imagePixels(image):null,regions=automatic?recoverTiles(pixels):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
+    const automatic=cfg.descriptor==='tile-mask-v1',scanImage=automatic?normalizeTileImage(image):image,pixels=automatic?imagePixels(scanImage):null,regions=automatic?recoverTiles(pixels):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
     if(!regions.length){unknown++;continue}
     for(const cell of regions){
      const item=automatic?matchAligned(pixels,cell,cfg.catalog):matchIcon(iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
@@ -183,7 +196,7 @@ return worker;}
       const fast=root.K2487DigitReader?.read(pixels,cell)??null;
       if(fast!==null){observations.push({item,count:fast,confidence:80});continue}
       const ocr=await getWorker();if(!ocr){observations.push({item,count:null,confidence:0});continue}
-      const a=await ocr.recognize(whiteQuantityCrop(image,cell,0)),b=await ocr.recognize(whiteQuantityCrop(image,cell,1));
+      const a=await ocr.recognize(whiteQuantityCrop(scanImage,cell,0)),b=await ocr.recognize(whiteQuantityCrop(scanImage,cell,1));
       observations.push({item,...quantityConsensus(a.data,b.data)});
      }else{
       const ocr=await getWorker();if(!ocr)throw Error('Local OCR dependency unavailable.');const result=await ocr.recognize(quantityCrop(image,cell));observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
@@ -195,6 +208,6 @@ return worker;}
   return aggregate(observations,unknown);
  }finally{try{await worker?.terminate()}finally{running=false}}
 }
-const api={key,recoverTiles,matchAligned,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
+const api={key,normalizedTileDimensions,normalizeTileImage,recoverTiles,matchAligned,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.K2487Recognition=api;
 })(globalThis);
