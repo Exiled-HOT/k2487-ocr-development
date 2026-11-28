@@ -108,6 +108,28 @@ function quantityCrop(image,cell){
  if(median<128)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=255-d[i];
  ctx.putImageData(data,0,0);const out=document.createElement('canvas');out.width=w+20;out.height=h+20;const o=out.getContext('2d');o.fillStyle='white';o.fillRect(0,0,out.width,out.height);o.drawImage(src,10,10);return out;
 }
+
+// Two independent preprocessing variants. White outlined digits on the
+// colored item tiles are more legible as black glyphs on white.
+function whiteQuantityCrop(image,box,variant=0){
+ const ty=variant?.70:.73,th=variant?.27:.24,threshold=variant?225:210;
+ const x=Math.round(box.x+box.w*.28),y=Math.round(box.y+box.h*ty),r=Math.round(box.x+box.w*.98),b=Math.round(box.y+box.h*(ty+th));
+ const w=Math.max(1,r-x),h=Math.max(1,b-y),src=crop(image,{x,y,w,h},w,h),ctx=src.getContext('2d'),data=ctx.getImageData(0,0,w,h),d=data.data;
+ for(let i=0;i<d.length;i+=4){const min=Math.min(d[i],d[i+1],d[i+2]),max=Math.max(d[i],d[i+1],d[i+2]);const v=min>=threshold&&max-min<45?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ ctx.putImageData(data,0,0);
+ const out=document.createElement('canvas');out.width=w*3+24;out.height=h*3+24;const o=out.getContext('2d');o.fillStyle='white';o.fillRect(0,0,out.width,out.height);o.imageSmoothingEnabled=false;o.drawImage(src,12,12,w*3,h*3);return out;
+}
+function readInteger(text){
+ const s=String(text??'').trim().replace(/[\u00a0\u202f ]/g,'');
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))return null;
+ const n=Number(s.replaceAll(',',''));return Number.isSafeInteger(n)?n:null;
+}
+function quantityConsensus(a,b){
+ const x=readInteger(a?.text),y=readInteger(b?.text),confidence=Math.max(Number(a?.confidence),Number(b?.confidence));
+ if(x===null||x!==y||!Number.isFinite(confidence)||confidence<45)return {count:null,confidence:0};
+ return {count:x,confidence};
+}
+
 async function decode(file){
  if(!file||file.size>20*1024*1024||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Unsupported screenshot.');
  let im;if(typeof createImageBitmap==='function'){im=await createImageBitmap(file);if(im.width*im.height>32000000){im.close();throw Error('Image too large.')}return im}
@@ -134,8 +156,12 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
     if(!regions.length){unknown++;continue}
     for(const cell of regions){
      const item=matchIcon(automatic?tileFeaturesPixels(pixels,cell):iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
-     const canvas=quantityCrop(image,cell),result=await worker.recognize(canvas);
-     observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
+     if(automatic){
+      const a=await worker.recognize(whiteQuantityCrop(image,cell,0)),b=await worker.recognize(whiteQuantityCrop(image,cell,1));
+      observations.push({item,...quantityConsensus(a.data,b.data)});
+     }else{
+      const result=await worker.recognize(quantityCrop(image,cell));observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
+     }
     }
    }finally{image.close?.()}
    onProgress(i+1,images.length);
@@ -143,6 +169,6 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
   return aggregate(observations,unknown);
  }finally{try{await worker?.terminate()}finally{running=false}}
 }
-const api={key,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
+const api={key,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.K2487Recognition=api;
 })(globalThis);

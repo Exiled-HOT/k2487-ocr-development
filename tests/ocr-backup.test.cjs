@@ -13,3 +13,12 @@ rows=E.aggregate([o(a,4),o(a,5),o(b,3),o(c,7)]);A.equal(rows.some(x=>x.key==='Br
 rows=E.aggregate([o(a,4),o(b,null),o(c,7)]);A.equal(rows.some(x=>x.key==='Bread'),false);
 rows=E.aggregate([o(a,4,20)]);A.equal(rows.some(x=>x.key==='Bread'),false);
 console.log('PASS: strict quantities, calibrated geometry, icon thresholds and ambiguity, identity deduplication, denomination aggregation, conflict blocking and low-confidence rejection');
+
+const q=(text,confidence)=>({text,confidence});
+A.deepEqual(E.quantityConsensus(q('7,584',80),q('7584',35)),{count:7584,confidence:80});
+A.deepEqual(E.quantityConsensus(q('193',99),q('793',96)),{count:null,confidence:0});
+A.deepEqual(E.quantityConsensus(q('450',10),q('450',30)),{count:null,confidence:0});
+A.deepEqual(E.quantityConsensus(q('1.2M',99),q('1200000',99)),{count:null,confidence:0});
+A.equal(E.readInteger('1,23'),null);
+A.equal(E.readInteger('0'),0);
+console.log('PASS: dual-reading agreement, disagreement rejection, confidence and strict integer checks');
