@@ -21,3 +21,8 @@ assert.equal(next.backpacks.other.held,99);assert.equal(JSON.stringify(raw),befo
 assert.throws(()=>R.apply(raw,'wrong',{held:1}));assert.throws(()=>R.apply(raw,id,{held:1000001}));assert.throws(()=>R.apply(raw,id,{Bread:1.1}));assert.throws(()=>R.apply(raw,id,{unknown:3}));assert.throws(()=>R.apply(raw,id,{}));
 assert.equal(R.valid('General',14401440),true);assert.equal(R.valid('General',14401441),false);
 console.log('PASS: duplicates, conflicts, confidence, zero, unknowns, units, field limits, atomic partial update, profile isolation and plan preservation');
+
+const incomplete=R.consolidate([{key:'Stone',quantity:null,incomplete:true},{key:'Bread',quantity:20,confidence:.99,needsFullTotal:true}]);
+assert.equal(incomplete.rows[0].quantity,null);assert.equal(incomplete.rows[0].confirmed,false);assert.equal(incomplete.rows[1].confirmed,false);
+assert.equal(R.consolidate([{key:'Stone',quantity:null,incomplete:true},{key:'Stone',quantity:5,confidence:1}]).rows[0].quantity,null);
+console.log('PASS: missing stacks require complete manual totals; OCR cannot auto-confirm coverage');

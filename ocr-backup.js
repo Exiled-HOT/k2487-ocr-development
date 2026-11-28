@@ -89,6 +89,14 @@ function normalizeTileImage(image){
  const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const ctx=c.getContext('2d');
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,c.width,c.height);return c;
 }
+// A near-match that cannot be disambiguated is not silently discarded when
+// its closest identities belong to one calculator field.
+function suspectField(p,box,catalog){
+ const f=tileFeaturesPixels(p,box),ds=catalog.map(entry=>({entry,d:distance(f,entry.features)})).sort((a,b)=>a.d-b.d);
+ if(!ds.length||ds[0].d>.055)return null;
+ const keys=new Set(ds.filter(x=>x.d<=ds[0].d+.012).map(x=>x.entry.key));
+ return keys.size===1?[...keys][0]:null;
+}
 function imagePixels(image){const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);return {data:ctx.getImageData(0,0,w,h).data,w,h}}
 function autoTiles(image){const p=imagePixels(image);return autoTilesPixels(p.data,p.w,p.h)}
 function tileFeaturesPixels(p,box){const out=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const u=(i+.5)/16,v=(j+.5)/16;if(v>.75&&u>.36||v<.18&&u>.80){out.push(128,128,128);continue}const x=Math.min(p.w-1,Math.floor(box.x+u*box.w)),y=Math.min(p.h-1,Math.floor(box.y+v*box.h)),k=(y*p.w+x)*4;out.push(p.data[k],p.data[k+1],p.data[k+2])}return out}
@@ -108,25 +116,33 @@ function validConfig(c){
  if(!c||!['legacy','tile-mask-v1'].includes(c.descriptor??'legacy')||!validGrid(c.grid)||!Array.isArray(c.catalog)||!c.catalog.length||c.catalog.length>160||!c.catalog.every(validEntry))return false;
  const known=new Map();for(const e of c.catalog){const tag=e.key+':'+e.multiplier;if(known.has(e.id)&&known.get(e.id)!==tag)return false;known.set(e.id,tag)}return true;
 }
-function aggregate(observations,unknown=0){
- const items=new Map(),blocked=new Set(),results=[];
+function aggregate(observations,unknown=0,suspectFields=[]){
+ const items=new Map(),blocked=new Set(suspectFields.filter(k=>Object.hasOwn(R.limits,k))),results=[],deferred=new Map();
  for(const o of observations){
-  if(!o||!validEntry(o.item)) {unknown++;continue}
-  if(!Number.isSafeInteger(o.count)||o.count<0||!Number.isFinite(o.confidence)||o.confidence<45||!R.valid(o.item.key,o.count*o.item.multiplier)){blocked.add(o.item.key);unknown++;continue}
-  const prev=items.get(o.item.id);
-  if(prev&&(prev.count!==o.count||prev.item.key!==o.item.key||prev.item.multiplier!==o.item.multiplier)){blocked.add(prev.item.key);blocked.add(o.item.key);unknown++;continue}
-  if(!prev)items.set(o.item.id,o);
+  if(!o||!validEntry(o.item)){unknown++;continue}
+  const {id,key,multiplier}=o.item;
+  if(!items.has(id))items.set(id,{item:o.item,counts:new Set(),uncertain:new Set(),unreadable:0,conflict:false});
+  const group=items.get(id);
+  if(group.item.key!==key||group.item.multiplier!==multiplier){blocked.add(group.item.key);blocked.add(key);continue}
+  if(o.conflict)group.conflict=true;
+  if(!Number.isSafeInteger(o.count)||o.count<0||!Number.isFinite(o.confidence)||o.confidence<45||!R.valid(key,o.count*multiplier)){
+   group.unreadable++;for(const q of o.possibleCounts??[])if(Number.isSafeInteger(q)&&q>=0)group.uncertain.add(q);continue;
+  }
+  group.counts.add(o.count);
  }
  const totals=new Map();
- for(const o of items.values()){
-  const k=o.item.key;if(blocked.has(k))continue;
-  const n=(totals.get(k)??0)+o.count*o.item.multiplier;
-  if(!R.valid(k,n)){blocked.add(k);unknown++;continue}totals.set(k,n)
+ for(const group of items.values()){
+  const {key,multiplier}=group.item,count=[...group.counts][0];
+  if(group.conflict||group.counts.size!==1||[...group.uncertain].some(n=>n!==count)){
+   blocked.add(key);continue;
+  }
+  const n=(totals.get(key)??0)+count*multiplier;
+  if(!R.valid(key,n)){blocked.add(key);continue}totals.set(key,n);
+  if(group.unreadable)deferred.set(key,(deferred.get(key)??0)+group.unreadable);
  }
- // Every aggregate is a potentially partial total: require explicit confirmation.
- for(const [k,n] of totals)if(!blocked.has(k))results.push({key:k,quantity:n,confidence:.8});
- for(const k of blocked)results.push({key:'Conflict or unreadable: '+k,quantity:null,confidence:0});
- if(unknown)results.push({key:unknown+' unmatched or unreadable cells',quantity:null,confidence:0});
+ for(const [k,n] of totals)if(!blocked.has(k))results.push({key:k,quantity:n,confidence:.8,needsFullTotal:true,reason:deferred.has(k)?'Unreadable duplicate resolved; confirm full total':'Confirm complete field total'});
+ for(const k of blocked)results.push({key:k,quantity:null,confidence:0,incomplete:true,reason:'Incomplete or conflicting stacks. Enter the complete total manually or skip.'});
+ if(unknown)results.push({key:unknown+' unmatched cells (may include unsupported items)',quantity:null,confidence:0});
  return results;
 }
 function crop(image,rect,width,height){
@@ -176,9 +192,9 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
  if(running)throw Error('Recognition already running.');
  const cfg=loadConfig();if(!cfg)throw Error('Open Calibrate backup scanner and train the grid and icon catalog first.');
  if(cfg.descriptor!=='tile-mask-v1'&&!root.Tesseract?.createWorker)throw Error('Local OCR files are missing. Follow BACKUP-OCR.md to install them.');
- if(!Array.isArray(images)||!images.length||images.length>8)throw Error('Select up to eight screenshots.');
+ if(!Array.isArray(images)||!images.length||images.length>12||images.reduce((n,x)=>n+(x.file?.size??0),0)>100*1024*1024)throw Error('Select up to 12 screenshots, 100 MB total.');
  running=true;let worker;
- const observations=[];let unknown=0;
+ const observations=[],suspects=new Set();let unknown=0,ocrUnavailable=false;
  const absolute=p=>new URL(p,location.href).href;
  try{
   async function getWorker(){if(worker)return worker;if(!root.Tesseract?.createWorker)return null;
@@ -191,13 +207,19 @@ return worker;}
     const automatic=cfg.descriptor==='tile-mask-v1',scanImage=automatic?normalizeTileImage(image):image,pixels=automatic?imagePixels(scanImage):null,regions=automatic?recoverTiles(pixels):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
     if(!regions.length){unknown++;continue}
     for(const cell of regions){
-     const item=automatic?matchAligned(pixels,cell,cfg.catalog):matchIcon(iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
+     const item=automatic?matchAligned(pixels,cell,cfg.catalog):matchIcon(iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;if(automatic){const k=suspectField(pixels,cell,cfg.catalog);if(k)suspects.add(k)}continue}
      if(automatic){
-      const fast=root.K2487DigitReader?.read(pixels,cell)??null;
-      if(fast!==null){observations.push({item,count:fast,confidence:80});continue}
-      const ocr=await getWorker();if(!ocr){observations.push({item,count:null,confidence:0});continue}
-      const a=await ocr.recognize(whiteQuantityCrop(scanImage,cell,0)),b=await ocr.recognize(whiteQuantityCrop(scanImage,cell,1));
-      observations.push({item,...quantityConsensus(a.data,b.data)});
+      const reader=root.K2487DigitReader,first=reader?.digits(pixels,cell,210)??null,second=reader?.digits(pixels,cell,205)??null;
+      if(first!==null&&first===second){observations.push({item,count:first,confidence:80});continue}
+      const possibleCounts=[first,second].filter(x=>x!==null);
+      if(first!==null&&second!==null&&first!==second){observations.push({item,count:null,confidence:0,conflict:true,possibleCounts});continue}
+      try{
+       const ocr=ocrUnavailable?null:await getWorker();if(!ocr){observations.push({item,count:null,confidence:0,possibleCounts});continue}
+       const a=await ocr.recognize(whiteQuantityCrop(scanImage,cell,0)),b=await ocr.recognize(whiteQuantityCrop(scanImage,cell,1)),x=readInteger(a.data.text),y=readInteger(b.data.text),q=quantityConsensus(a.data,b.data);
+       const alternatives=[...possibleCounts,x,y].filter(n=>n!==null);
+       const conflict=new Set(alternatives).size>1;
+       observations.push({item,...(conflict?{count:null,confidence:0}:q),conflict,possibleCounts:alternatives});
+      }catch{ocrUnavailable=true;observations.push({item,count:null,confidence:0,possibleCounts})}
      }else{
       const ocr=await getWorker();if(!ocr)throw Error('Local OCR dependency unavailable.');const result=await ocr.recognize(quantityCrop(image,cell));observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
      }
@@ -205,9 +227,9 @@ return worker;}
    }finally{image.close?.()}
    onProgress(i+1,images.length);
   }
-  return aggregate(observations,unknown);
+  return aggregate(observations,unknown,[...suspects]);
  }finally{try{await worker?.terminate()}finally{running=false}}
 }
-const api={key,normalizedTileDimensions,normalizeTileImage,recoverTiles,matchAligned,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
+const api={key,suspectField,normalizedTileDimensions,normalizeTileImage,recoverTiles,matchAligned,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.K2487Recognition=api;
 })(globalThis);

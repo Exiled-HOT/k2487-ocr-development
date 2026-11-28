@@ -9,9 +9,9 @@ A.ok(E.validConfig({grid:g,catalog:[a,b,c]}));A.equal(E.validConfig({grid:g,cata
 const o=(item,count,confidence=99)=>({item,count,confidence});
 let rows=E.aggregate([o(a,4),o(a,4),o(b,3),o(c,7)]);
 A.equal(rows.find(x=>x.key==='Bread').quantity,340000);A.equal(rows.find(x=>x.key==='hammers').quantity,7);A.ok(rows.every(x=>x.confidence<.95));
-rows=E.aggregate([o(a,4),o(a,5),o(b,3),o(c,7)]);A.equal(rows.some(x=>x.key==='Bread'),false);A.equal(rows.find(x=>x.key==='hammers').quantity,7);
-rows=E.aggregate([o(a,4),o(b,null),o(c,7)]);A.equal(rows.some(x=>x.key==='Bread'),false);
-rows=E.aggregate([o(a,4,20)]);A.equal(rows.some(x=>x.key==='Bread'),false);
+rows=E.aggregate([o(a,4),o(a,5),o(b,3),o(c,7)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);A.equal(rows.find(x=>x.key==='hammers').quantity,7);
+rows=E.aggregate([o(a,4),o(b,null),o(c,7)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);
+rows=E.aggregate([o(a,4,20)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);
 console.log('PASS: strict quantities, calibrated geometry, icon thresholds and ambiguity, identity deduplication, denomination aggregation, conflict blocking and low-confidence rejection');
 
 const q=(text,confidence)=>({text,confidence});
@@ -28,3 +28,14 @@ A.deepEqual(E.normalizedTileDimensions(872,1478),{w:872,h:1478});
 A.deepEqual(E.normalizedTileDimensions(400,100000),{w:400,h:100000});
 A.deepEqual(E.normalizedTileDimensions(300,600),{w:300,h:600});
 console.log('PASS: proportional phone normalization and bounded dimensions');
+
+const validCopy=E.aggregate([o(a,4),o(a,null,0),o(b,3)]);
+A.equal(validCopy.find(x=>x.key==='Bread').quantity,340000);
+A.equal(validCopy.find(x=>x.key==='Bread').needsFullTotal,true);
+const unresolved=E.aggregate([o(a,4),o(b,null,0)]);
+A.equal(unresolved.find(x=>x.key==='Bread').incomplete,true);
+const disagree=E.aggregate([o(a,4),{...o(a,null,0),possibleCounts:[5]}]);
+A.equal(disagree.find(x=>x.key==='Bread').incomplete,true);
+A.equal(E.aggregate([o(a,4),{...o(a,null,0),conflict:true}]).find(x=>x.key==='Bread').quantity,null);
+A.equal(E.aggregate([o(a,4)],0,['Bread']).find(x=>x.key==='Bread').incomplete,true);
+console.log('PASS: unreadable duplicate recovery, disagreement blocking, suspected missing stack blocking');
