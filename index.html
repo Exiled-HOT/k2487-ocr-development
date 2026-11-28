@@ -1,0 +1,854 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K2487 Command Center</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1b1d26;--line:#343643;--text:#f6f3f4;--muted:#c1bdca;--accent:#ffc097;--hot:#ff785b;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}*{box-sizing:border-box}body{margin:0}header{background:radial-gradient(ellipse at top right,#59302d,#1c1b25 65%);border-bottom:1px solid #4e393c}main,.wrap{max-width:1100px;margin:auto;padding:24px clamp(14px,4vw,40px)}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1;margin:12px 0;letter-spacing:-.05em}h2,h3,p{margin:0 0 12px}.brand{color:var(--accent);letter-spacing:.15em;font-size:.85rem;font-weight:800}.hint,small{color:var(--muted)}.hero{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}button,input,select{font:inherit;padding:8px 11px;min-height:44px;border-radius:8px;border:1px solid #676170;color:inherit;background:#262733}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button.active,.primary{background:var(--accent);color:#271913;border-color:var(--accent);font-weight:750}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,22px);margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.check-label{display:flex;align-items:center;margin:12px 0;gap:8px}.check-label input{width:20px;min-height:24px}label{display:grid;gap:5px;font-size:.9rem;font-weight:650;min-width:0}input,select{width:100%;min-width:0}form .primary{margin-top:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--accent)}#appointment-target:empty{display:none}.tag{color:var(--accent);font-weight:680}.rows{display:grid;gap:8px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.actions input{width:126px}.backpack-actions{position:sticky;bottom:0;z-index:5;justify-content:center;align-items:center;gap:10px;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);margin-top:18px;box-shadow:0 -8px 20px #0003}.backpack-actions button{margin:0;min-height:44px}@media(max-width:480px){.backpack-actions{gap:6px;padding-inline:0}.backpack-actions button{font-size:.85rem;padding-inline:9px}}.backpack-actions .primary{margin-top:0}.notice{color:var(--accent);min-height:24px}#upgrade-goal{margin-top:16px;padding:12px}.estimate-card{margin:8px 0 12px;padding:12px;border:1px solid #655044;border-radius:8px;background:#28232a;overflow-wrap:anywhere}.estimate-level{display:block;color:var(--accent);font-size:clamp(1.25rem,4vw,1.7rem);line-height:1.2;margin:4px 0}.estimate-short{margin-top:6px;color:var(--accent)}.estimate-card details{margin-bottom:0}.upgrade-summary{font-size:.875rem;color:var(--muted);margin-top:6px}fieldset{border:1px solid var(--line);border-radius:8px;min-width:0;margin:0;padding:8px}legend{color:var(--accent);font-weight:650}.speed-fields{grid-template-columns:1fr 1fr;gap:8px}.speed-heading{margin-top:18px}details{margin:12px 0}summary{cursor:pointer}.score{font-size:1.4rem;font-weight:bold;color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+header {
+ background:linear-gradient(90deg,#101116f5 0%,#101116bf 33%,#10111619 75%), url("./kingdom-banner.webp") center 45% / cover no-repeat #101116;
+ border-bottom:1px solid #735140;
+}
+header .wrap { min-height:clamp(260px,30vw,400px); display:flex; flex-direction:column; justify-content:center; }
+header .hero { max-width:500px; display:block; }
+header h1 { font-size:clamp(2.6rem,7vw,5rem); }
+header .hero p { max-width:44ch; }
+@media (max-width:640px){
+ header { background:linear-gradient(0deg,#101116 3%,#101116e6 41%,#10111625 100%),url("./kingdom-banner-mobile.webp") center top / cover no-repeat #101116; }
+ header .wrap { min-height:360px; justify-content:flex-end; padding-top:110px; }
+}
+.construction-buffs{margin:10px 0 16px}.construction-buffs .buff-heading{display:block;font-weight:650;margin-bottom:6px}.buff-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.buff-row>label:not(.check-label){flex:1 1 100px;max-width:150px;font-size:.78rem}.buff-row>label.check-label{flex:0 0 auto;white-space:nowrap;margin:0;min-height:44px;font-size:.78rem;gap:5px}.buff-row .check-label input{width:17px;flex:none}.construction-buffs small{display:block;margin-top:5px;font-size:.75rem}@media(max-width:640px){.buff-row{gap:6px 10px}.buff-row>label:not(.check-label){max-width:none;flex:1 1 40%}.buff-row>label.check-label{min-height:34px}}
+.potential-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.potential-cards .estimate-card{margin:0;padding:10px;min-width:0}.potential-cards .hint{display:block;font-size:.82rem;line-height:1.3}.potential-cards .estimate-level{font-size:clamp(1rem,2.6vw,1.7rem);overflow-wrap:anywhere}.potential-ready{color:#83d6a0}.potential-top h2{font-size:1.15rem;margin-bottom:10px}.potential-top #potential-message{margin:8px 0 0;font-size:.82rem}#upgrade-goal{margin:12px 0;padding:10px}.building-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.resource-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.balance-heading{margin:12px 0 6px;font-weight:650}.balance-heading small{font-weight:400;margin-left:6px}.potential-details{margin-top:14px}.potential-details #potential-detail{padding:8px 0;font-size:.9rem}@media(max-width:640px){.building-grid,.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.potential-cards{gap:5px}.potential-cards .estimate-card{padding:7px}.potential-cards .hint{font-size:.69rem}.potential-cards .estimate-level{font-size:clamp(.8rem,3.6vw,1.15rem)}.balance-heading small{display:block;margin-left:0}}
+#chest-opportunity:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:.84rem;background:#28232a}.chest-compare{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}.chest-compare strong{color:var(--accent);margin-left:4px}.chest-arrow{color:var(--muted)}.chest-link{color:var(--accent);font-weight:650;white-space:nowrap;text-decoration:none}.chest-link:hover{text-decoration:underline}#chest-options{scroll-margin-top:16px}.chest-group{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0 0}.chest-group>summary,.chest-option>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.chest-group>summary::-webkit-details-marker,.chest-option>summary::-webkit-details-marker{display:none}.chest-group>summary::before,.chest-option>summary::before{content:'›';font-size:1.15rem;color:var(--accent)}.chest-group[open]>summary::before,.chest-option[open]>summary::before{content:'⌄'}.chest-group>summary>strong,.chest-option>summary>strong{margin-right:auto}.chest-group>summary>span,.chest-option>summary>span{font-size:.78rem;color:var(--muted)}.chest-group>p{font-size:.82rem;margin:10px 0}.chest-option{border-top:1px solid var(--line);padding:8px 0;margin:5px 0}.chest-option summary{font-size:.9rem;color:var(--accent)}.chest-option div{font-size:.86rem;padding-top:5px}.chest-group>h3{font-size:1rem;margin-top:12px}@media(max-width:640px){#chest-opportunity:not([hidden]){flex-wrap:wrap;padding:8px}.chest-compare{gap:6px;font-size:.78rem}.chest-link{font-size:.78rem}.chest-group>summary{font-size:.82rem}.chest-option>summary{gap:5px}}
+
+/* Approved Command Center shell. Existing calculator and storage stay intact. */
+:root{--bg:#111114;--panel:#1e1e21;--line:#414044;--text:#f5f3f2;--muted:#bcb9bd;--accent:#ffc097;--hot:#ff873b;font-size:15px}
+body{padding-left:238px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:linear-gradient(150deg,#202024,#141417);border-right:1px solid #373438;padding:16px 13px;z-index:20}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:7px 0 18px;border-bottom:1px solid #38363a;font-weight:650;line-height:1.35}.sidebar-brand strong{font-size:1.65rem}
+.sidebar .tabs{display:flex;flex-direction:column;gap:8px}
+.sidebar button{display:flex;align-items:center;gap:12px;white-space:nowrap;text-align:left;width:100%;background:#222225;border-color:#505056;font-weight:600}
+.sidebar button.active{background:linear-gradient(100deg,#8b401b,#63311e);border-color:#ea7835;color:white}
+.sidebar button svg{width:22px;height:22px;flex:none;color:#e9e5e6}.sidebar button.active svg{color:#ffb062}
+header{background:linear-gradient(90deg,#19171cfb 0%,#21191ef5 39%,#21171e55 70%,#1c16181a 100%),url(data:image/jpeg;base64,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) right center/auto 100% no-repeat,#20171c;border-bottom:1px solid #403137}
+header .wrap{max-width:none;min-height:184px;padding:18px 26px;display:flex;justify-content:center}
+header .hero{max-width:690px}header .hero p{max-width:65ch;margin:5px 0;font-size:.95rem}header h1{font-size:2.6rem;margin:6px 0 10px;letter-spacing:-.035em}header .brand{letter-spacing:.02em;color:#ff9c39}
+main{max-width:none;padding:14px 24px 24px;min-width:0}#days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#days button{font-size:clamp(.76rem,1.12vw,1rem);white-space:nowrap;padding:8px 5px;background:#222225;border-color:#565459}
+#days button.active{background:#ffc097;color:#271913;border-color:#ffc097}
+.panel{background:linear-gradient(145deg,#222225,#1b1b1e);border-color:#414044;padding:18px}.notice:empty{display:none}.grid{gap:10px}input,select{background:#29282d;min-height:40px}
+.compact-chest>.grid{display:block}.compact-chest .grid .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.compact-chest fieldset{margin-bottom:8px}.compact-chest fieldset input{min-height:38px}.compact-chest .estimate-short{font-size:.86rem}
+.buff-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.buff-row>label:not(.check-label){flex:1 1 115px;max-width:150px}.buff-row .check-label{margin:0;min-height:40px;white-space:nowrap;font-size:.82rem}
+.speed-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.building-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.resource-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.potential-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.potential-cards .estimate-card{margin:0;min-width:0}.potential-cards .estimate-level{font-size:clamp(1rem,2vw,1.7rem)}.potential-cards .hint{font-size:.8rem}.potential-ready{color:#83d6a0}
+.pending-view{min-height:180px}.sidebar .tabs button:last-child{margin-bottom:0}
+#upgrade-plan{padding-bottom:82px}
+.backpack-actions{position:fixed;bottom:0;left:238px;right:0;width:auto;margin:0;z-index:15;display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:10px;background:var(--panel);padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);box-shadow:0 -8px 20px #0005}
+.backpack-actions button{width:auto;min-width:0;white-space:nowrap;margin:0}
+@media(max-width:1000px){body{padding-left:205px}.sidebar{width:205px}#days button{white-space:normal;word-break:normal;font-size:.76rem}.speed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.backpack-actions{left:205px}}
+@media(max-width:720px){body{padding-left:0}.sidebar{position:static;width:100%;padding:10px 12px}.sidebar-brand{padding:0 0 8px}.sidebar-brand svg{width:29px;height:34px}.sidebar-brand strong{font-size:1.1rem}.sidebar .tabs{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 4px;gap:5px}.sidebar button{width:auto;min-width:max-content;font-size:.8rem;padding:7px 9px;gap:5px}.sidebar button svg{width:16px;height:16px}header .wrap{min-height:184px;padding:14px}header .hero{max-width:100%}header .hero p{font-size:.82rem}header h1{font-size:2rem}main{padding:12px}#days{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px}#days button{white-space:nowrap;flex:none;padding:8px 12px;font-size:.82rem}.panel{padding:12px}.building-grid,.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.potential-cards{gap:5px}.potential-cards .estimate-card{padding:7px}.potential-cards .hint{font-size:.7rem}.potential-cards .estimate-level{font-size:1rem}.buff-row>label:not(.check-label){max-width:none;flex:1 1 40%}.backpack-actions{left:0;gap:6px;padding-inline:6px}.backpack-actions button{font-size:clamp(.72rem,3.4vw,.9rem);padding-inline:9px}}
+
+.research-general-option{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid #5b4a40;border-radius:10px;background:#292321;cursor:pointer;text-align:left}
+.research-general-option input[type=checkbox]{appearance:auto!important;width:20px!important;height:20px!important;min-height:0!important;max-width:20px!important;flex:0 0 20px;margin:0!important;padding:0!important;accent-color:#ffc097}
+.research-general-option span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.research-general-option strong{font-size:.95rem;color:#f5f3f2}
+.research-general-option small{display:block;font-size:.85rem;color:#ffc097;font-weight:500}
+.research-general-option:has(input:checked){border-color:#ff9d42;background:#39271e}
+
+.prep-calendar{margin:0 0 14px}
+.prep-calendar #days{margin:0 0 6px;gap:6px}
+.prep-calendar #days button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;min-height:66px;line-height:1.2}
+.prep-date{font-size:.72rem;opacity:.8;font-weight:500}
+.prep-name{font-size:.84rem;font-weight:600}
+.prep-points{font-size:.98rem;color:var(--accent)}
+#days button.active .prep-points{color:inherit}
+#calendar-total{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#242426;border:1px solid #45454a;border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
+#calendar-total>strong{font-size:1.2rem;color:var(--accent);font-variant-numeric:tabular-nums}
+#calendar-total small{font-weight:400;color:var(--muted);font-size:.75rem}
+#calendar-total .calendar-note{flex-basis:100%}
+@media(max-width:720px){.prep-calendar #days button{min-width:94px;flex:1 0 94px}.prep-date{font-size:.68rem}.prep-name{font-size:.76rem}#calendar-total{padding:7px 9px;font-size:.82rem}#calendar-total>strong{font-size:1rem}}
+.pet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:720px){.pet-grid{grid-template-columns:1fr}}
+.training-mode{display:flex;gap:8px;margin:8px 0 12px}
+.training-mode label{display:flex;flex:1;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);cursor:pointer}
+.training-mode input{width:16px!important;height:16px!important;min-height:0!important;margin:0!important;accent-color:var(--accent)}
+.training-mode label:has(input:checked){border-color:var(--accent);background:#39271e}
+.training-simple-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.training-simple-grid [hidden]{display:none!important}
+.training-settings{margin:10px 0}.training-settings summary{cursor:pointer;padding:8px 0;color:var(--muted)}
+.training-visible-settings{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}@media(max-width:480px){.training-visible-settings{grid-template-columns:1fr}}
+#upgrade-plan [hidden]{display:none!important}
+.appointment-day-select{margin-bottom:12px;padding:10px 14px}
+.appointment-day-select label{max-width:400px}
+@media(max-width:720px){.backpack-actions{flex-wrap:wrap}.backpack-actions button{font-size:.72rem}#upgrade-plan{padding-bottom:110px}}
+#bag-status.save-error{color:#ffb2a1;font-weight:600}.backpack-actions:has(#bag-status){flex-wrap:wrap}.backpack-actions #bag-status{flex-basis:100%;text-align:center;margin:0;line-height:1.2;font-size:.85rem}.backpack-actions #bag-status:empty{display:none}#upgrade-plan{padding-bottom:116px}@media(max-width:720px){#upgrade-plan{padding-bottom:148px}}
+.research-balances{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.research-balances .estimate-card{margin:4px 0 12px}.research-time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.research-mode{margin-bottom:10px}.research-max{width:100%;margin:8px 0}.research-costs{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:10px}.research-costs summary{cursor:pointer}.research-score{margin:16px 0 8px;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.research-score small{grid-column:1/-1}.research-score .estimate-level{font-size:1.5rem}#extra-form #extra-add{width:100%}
+
+.nav-group{display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.nav-group:last-child{border:0}.nav-label{font-size:10px;letter-spacing:.08em;font-weight:750;text-transform:uppercase;color:var(--muted);padding:0 6px 4px}.nav-group button,.nav-group a{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:6px 9px;min-height:33px;border-radius:7px;font-size:.81rem;color:inherit;text-decoration:none;background:transparent;border:1px solid transparent}.nav-group button.active,.nav-group a.active{background:#443027;border-color:#a56d50;color:var(--accent);font-weight:650}.nav-group a:hover,.nav-group button:hover{background:#322b2b}.nav-group svg{width:17px;height:17px;flex-shrink:0}.nav-sym{width:17px;display:inline-block;text-align:center;color:var(--accent);flex-shrink:0}.nav-lock{color:#9bc9a0}.nav-foot{color:var(--muted);font-size:10px;letter-spacing:.08em;text-align:center;padding:8px 0}.nav-toggle{display:none}
+@media(max-width:760px){.nav-toggle{display:block;width:100%;min-height:34px;margin-top:6px;font-size:12px}.sidebar #views:not(.nav-open){display:none!important}.sidebar #views{display:grid!important;grid-template-columns:1fr;gap:0;margin:4px 0}.nav-group{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-label{grid-column:1/-1}.nav-foot{display:none}}
+
+@media(min-width:761px){.sidebar{overflow-y:auto}.sidebar .tabs{gap:0;margin-top:8px}.sidebar .nav-group button{min-height:33px;padding:6px 9px;gap:9px;font-size:12px;border-color:transparent;background:transparent}.sidebar .nav-group button.active{background:#443027;border-color:#a56d50;color:var(--accent)}.sidebar .nav-group button svg{width:17px;height:17px}}@media(max-width:760px){body{padding-left:0}.sidebar{position:relative;width:auto;inset:auto;padding:10px;overflow:visible}.sidebar-brand{padding:0 0 4px}.backpack-actions{left:0}.sidebar .nav-toggle{display:block}}
+#upgrade-plan .backpack-save-only{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}#upgrade-plan .backpack-save-only #bag-status{margin:0;text-align:center}#upgrade-plan .backpack-save-only #bag-status:empty{display:none}#upgrade-plan .backpack-save-only button{min-width:200px;margin:0}</style>
+<aside class="sidebar"><div class="sidebar-brand"><svg viewBox="0 0 48 55" width="43" height="48" aria-hidden="true"><path d="M24 3L44 11V30Q44 42 24 52Q4 42 4 30V11Z" stroke="#ff632c" fill="none" stroke-width="3"/><path d="M12 17L18 25L24 15L30 25L36 17L33 34H15Z" fill="#ff632c"/></svg><div><strong>K2487</strong><br>Command Center</div></div><button type="button" id="nav-toggle" class="nav-toggle" aria-controls="views" aria-expanded="false">☰ Navigation</button><nav class="tabs" id="views" aria-label="Workspace"></nav></aside><header><div class="wrap"><div class="brand">KINGDOM 2487 · KvK PREP</div><div class="hero"><div><h1>Prep Queue</h1><p>Plan your upgrades, calculate KvK points, and manage title appointments.</p><p><strong>Book a time in Appointments and coordinate with kingdom staff.</strong></p></div><small>Backpack data stays in your browser. Appointments are shared with the kingdom.</small></div></div></header>
+<main><div class="prep-calendar"><nav class="tabs" id="days" aria-label="Prep days"></nav><div id="calendar-total" aria-live="polite"></div></div><p class="notice" id="notice" role="status"></p><div id="content"></div></main>
+<script src="./town-center.js"></script>
+<script src="./prep-scoring.js"></script>
+<script src="./shared-queue.js"></script>
+<script>
+const key='k2487-ocr-dev-prep-v1'
+const titles=['Construction','Research','Training','Materials / no title']
+const sampleDays=[['Construction','Construction'],['Research','Research'],['Pet Day',''],['Training','Training'],['Mixed Prep','Construction,Research,Training,Materials / no title']]
+const sample={days:sampleDays.map(([name,roles],i)=>({name,roles:roles.split(','),date:new Date(Date.UTC(2026,10,30+i)).toISOString().slice(0,10)})),requests:[],scores:[],official:null,profile:{}}
+let state;try{state=JSON.parse(localStorage.getItem(key))??structuredClone(sample)}catch{state=structuredClone(sample)}
+const sampleRequestIds=new Set(['demo1','demo2'])
+state.requests=state.requests.filter(request=>!sampleRequestIds.has(request.id))
+state.upgradePlans??=[]
+state.backpacks??={}
+let view=0,day=0,editing=null
+const requestedView=new URLSearchParams(typeof location==='undefined'?'':location.search).get('view');if(requestedView!==null&&[0,2,3,4,5,6,7].includes(Number(requestedView))){view=Number(requestedView);day=({4:1,5:3,6:2})[view]??0;}
+const hogExtraFields={"dust":"Truegold Dust","tempered":"Tempered Truegold","Master":"Master speedup minutes","common":"Common Taming Marks","advanced":"Advanced Taming Marks","rare":"Rare hero shards","epic":"Epic hero shards","mythic":"Mythic hero shards","widgets":"Hero widgets","mithril":"Mithril","emblems":"Non-general Master Emblems","manuscripts":"Master manuscripts"};
+function hogFields(b){return '<fieldset><legend>HoG scoring materials · private</legend><div class="grid">'+Object.entries(hogExtraFields).map(([k,l])=>field(l,'hog_'+k,'number',b?.hogInventory?.[k]??0,'min="0" max="1000000000" step="1" required')).join('')+'</div><small>Enter actual quantities, not planned pet spending. These are saved locally and used by the private HoG estimator.</small></fieldset>'}
+
+const playerKey=record=>JSON.stringify([
+ String(record.member??'').trim().replace(/\s+/g,' ').toLowerCase(),
+ String(record.alliance??'').trim().toUpperCase(),
+])
+for(const record of [state.profile,...state.requests,...state.scores])delete record.gov
+// Older entries may share a name and tag. Keep the last submitted final score.
+state.scores=[...new Map(state.scores.map(record=>[playerKey(record),record])).values()]
+const $=id=>document.getElementById(id), content=$('content')
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const fmt=value=>Number(value).toLocaleString()
+const speedTypes=['General','Training','Construction','Research']
+const roleType=role=>speedTypes.slice(1).find(type=>type.toLowerCase()===role.trim().toLowerCase())
+function speedHours(r,type){
+ if(r.speedups)return r.speedups[type]??0
+ if(type==='General')return r.universal*24
+ return type===roleType(r.role)?r.days*24+r.hours:0
+}
+function spend(r){
+ const type=roleType(r.role)
+ return type?speedHours(r,type)+speedHours(r,'General'):0
+}
+const speedInputs=r=>speedTypes.map(type=>{
+ const amount=r?speedHours(r,type):0
+ return '<fieldset><legend>'+type+'</legend><div class="grid speed-fields">'+field('Days',type+'Days','number',Math.floor(amount/24),'required min="0" max="10000"')+field('Hours',type+'Hours','number',Math.round((amount%24)*1000000)/1000000,'required min="0" max="24" step="any"')+'</div></fieldset>'
+}).join('')
+const done=r=>['Completed','Cancelled','Missed'].includes(r.status)
+const save=message=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{message+=' Browser storage is unavailable.'}render(message)}
+const opts=(list,picked)=>list.map(x=>'<option'+(x===picked?' selected':'')+'>'+esc(x)+'</option>').join('')
+function slotLabel(r){if(!r.slot)return 'Awaiting appointment';const date=new Date(state.days[r.day].date+'T'+r.slot+':00Z');return r.slot+' UTC · '+date.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' local'}
+function field(label,name,type='text',value='',extra=''){return '<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>'}
+function resourceAmount(raw){
+ let value=String(raw??'').trim().replace(/[\u00a0\u202f]/g,' ')
+ if(!value)return undefined
+ // Accept unambiguous localized resource notation as well as existing English notation.
+ if(/^\d{1,3}(?: \d{3})+(?:[.,]\d+)?\s*[kmb]?$/i.test(value))value=value.replace(/ (?=\d)/g,'')
+ if(/^\d{1,3}(?:\.\d{3})+,\d+\s*[kmb]?$/i.test(value))value=value.replaceAll('.','').replace(',','.')
+ else if(/^\d+,\d{1,2}\s*[kmb]$/i.test(value))value=value.replace(',','.')
+ else if(/^\d{1,3}(?:\.\d{3})+$/.test(value))value=value.replaceAll('.','')
+ const match=/^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d+))?\s*([kmb])?$/i.exec(value)
+ if(!match)return null
+ const [,whole,fraction='',suffix='']=match
+ const power={k:3,m:6,b:9}[suffix.toLowerCase()]??0
+ if(fraction.replace(/0+$/,'').length>power)return null
+ const amount=BigInt(whole.replaceAll(',',''))*10n**BigInt(power)+
+  BigInt(fraction.slice(0,power).padEnd(power,'0')||'0')
+ return amount<=1000000000000000n?Number(amount):null
+}
+function resourceField(label,name,value){
+ return field(label,name,'text',Number.isSafeInteger(value)?value.toLocaleString('en-US'):'0','maxlength="32" placeholder="e.g. 850M or 1.2B" required')
+}
+const resources = ['Bread', 'Wood', 'Stone', 'Iron']
+const chestUnits=[10000,10000,2000,500], chestSizes=[1,10,100], chestNames=["Custom Resource Chest","Custom Secured Resource Chest"];
+const cleanChest=n=>Number.isSafeInteger(Number(n))&&Number(n)>=0&&Number(n)<=100000000?Number(n):0;
+function chestAllocation(cost,stock,counts=[]){
+ const remaining=Array.from({length:6},(_,i)=>cleanChest(counts[i]??0));
+ const missing=chestUnits.map((u,i)=>Math.max(0,cost[i]-(stock[i]??0)));
+ const need=missing.map((n,i)=>Math.ceil(n/chestUnits[i]));
+ const used=Array.from({length:4},()=>Array(6).fill(0));
+ function take(r,l,n){for(const k of [l,l+3]){const x=Math.min(n,remaining[k]);remaining[k]-=x;used[r][k]+=x;n-=x;need[r]=Math.max(0,need[r]-x*chestSizes[l]);}}
+ for(let l=2;l>=0;l--)for(let r=0;r<4;r++)take(r,l,Math.min(Math.floor(need[r]/chestSizes[l]),remaining[l]+remaining[l+3]));
+ for(let l=0;l<3;l++)for(const r of [0,1,2,3].sort((a,b)=>need[b]-need[a]))take(r,l,Math.min(Math.ceil(need[r]/chestSizes[l]),remaining[l]+remaining[l+3]));
+ const added=used.map((row,r)=>row.reduce((s,n,k)=>s+n*chestSizes[k%3]*chestUnits[r],0));
+ const short=missing.map((n,r)=>Math.max(0,n-added[r]));
+ return {used,remaining,added,short,missing,covered:short.every(n=>n===0)};
+}
+function chestTownPlan(start,target,balance,academyReady,chests=[]){
+ const result=planTownCenter(start,target,balance.map(()=>Number.MAX_SAFE_INTEGER),academyReady);
+ let reached=start.tc, affordableSteps=[];
+ for(let stage=start.tc+1;stage<=result.reached;stage++){
+  const route=planTownCenter(start,stage,balance.map(()=>Number.MAX_SAFE_INTEGER),academyReady);
+  if(route.blocked||route.total[0]>balance[0]||!chestAllocation(route.total.slice(1),balance.slice(1),chests).covered)break;
+  reached=stage;affordableSteps=route.steps;
+ }
+ const chestPlan=chestAllocation(result.total.slice(1),balance.slice(1),chests);
+ return {...result,reached,affordableSteps,chestPlan,short:[Math.max(0,result.total[0]-balance[0]),...chestPlan.short]};
+}
+function chestInputs(counts=[]){return '<fieldset class="compact-chest"><legend>Resource Chest Calculator</legend><p class="estimate-short"><strong>GUARANTEED SELECTABLE CHESTS ONLY.</strong> Exclude random chests and resources already counted above.</p><div class="grid">'+chestNames.map((name,t)=>'<fieldset><legend>'+name+'s</legend><div class="grid">'+chestSizes.map((_,l)=>field('Lv. '+(l+1),'chest'+(t*3+l),'number',cleanChest(counts[t*3+l]??0),'min="0" max="100000000" step="1" required')).join('')+'</div></fieldset>').join('')+'</div><small>Each chest supplies ONE resource. Lv.1: 10K / 10K / 2K / 500 · Lv.2: 100K / 100K / 20K / 5K · Lv.3: 1M / 1M / 200K / 50K (Bread / Wood / Stone / Iron).</small><div id="chest-options" aria-live="polite"></div><div id="chest-results" aria-live="polite"></div></fieldset>'}
+function chestResult(a){if(!a)return '';const headings=['C1','C2','C3','S1','S2','S3'];return '<h3>Chests to open for your completable upgrade</h3><p class="hint">C = Custom · S = Custom Secured. Ordinary chests are used before secured chests of equal level. Counts are allocated once only.</p><div class="scroll"><table><thead><tr><th>Resource</th>'+headings.map(x=>'<th>'+x+'</th>').join('')+'<th>Still need</th></tr></thead><tbody>'+resources.map((name,r)=>'<tr><td>'+name+'</td>'+a.used[r].map(n=>'<td>'+fmt(n)+'</td>').join('')+'<td>'+fmt(a.short[r])+'</td></tr>').join('')+'<tr><th>Unopened left</th>'+a.remaining.map(n=>'<td>'+fmt(n)+'</td>').join('')+'<td>—</td></tr></tbody></table></div>'+(a.covered?'<p>All resource shortages covered for this calculated route.</p>':'<p class="hint">Additional selectable chests needed (alternative sizes, not cumulative):</p><div class="scroll"><table><thead><tr><th>Resource</th><th>Lv.1 only</th><th>Lv.2 only</th><th>Lv.3 only</th></tr></thead><tbody>'+resources.map((name,r)=>'<tr><td>'+name+'</td>'+chestSizes.map(s=>'<td>'+fmt(Math.ceil(a.short[r]/(s*chestUnits[r])))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');}
+function stageSelect(name,label,max,value,{prerequisite=false,target=false}={}){
+ const min=target?-9:-10
+ const options=Array.from({length:max-min+1},(_,i)=>i+min).map(stage=>
+  '<option value="'+stage+'"'+(value===stage?' selected':'')+'>'+(stage<=0?'Lv. '+(30+stage):townLevel(stage))+'</option>')
+ return '<label>'+label+'<select name="'+name+'">'+(target?'':'<option value="">Select level</option>')+
+  (prerequisite?'<option value="-11"'+(value===-11?' selected':'')+'>Below Lv. 20</option>':'')+options.join('')+'</select></label>'
+}
+function buildingInputs(goal){
+ const levels=goal?.levels??{}
+ const existing=building=>!Object.hasOwn(levels,'range')&&levels[building]===-1?null:levels[building]
+ const prerequisite={prerequisite:true}
+ return '<fieldset id="upgrade-goal"><legend>Current building levels</legend><div class="grid building-grid">'+
+ stageSelect('tcStage','Current Town Center',15,existing('tc'))+
+ stageSelect('embassyStage','Current Embassy',10,existing('embassy'),prerequisite)+
+ stageSelect('stableStage','Current Stable',5,existing('stable'),prerequisite)+
+ stageSelect('barracksStage','Current Barracks',10,existing('barracks'),prerequisite)+
+ stageSelect('rangeStage','Current Range',0,existing('range'),prerequisite)+
+ stageSelect('academyStage','Current Academy',0,existing('academy')??(goal?.academyReady?0:null),prerequisite)+
+ '</div></fieldset>'
+}
+function resourceInputs(goal){
+ return '<fieldset><legend>Resource balances</legend><div class="balance-heading">Resources on hand <small>Exclude unopened chests · K, M, B accepted</small></div><div class="grid resource-grid">'+resources.map(type=>resourceField(type,'resource'+type,goal?.resources?.[type])).join('')+
+ '</div><small>Resource costs are rounded estimates.</small></fieldset>'
+}
+function upgradePotential(levels,balance,academyReady,chests,buffs,speedups){
+ const minutes=Math.max(0,Math.floor((speedups.Construction??0)*60))+Math.max(0,Math.floor((speedups.General??0)*60));
+ const milestones=Array.from({length:10},(_,i)=>i-9).concat([5,10,15]).filter(stage=>stage>levels.tc);
+ const base=chestTownPlan(levels,levels.tc,balance,academyReady,chests);
+ let affordable=levels.tc, complete=levels.tc, completed=base, next=null;
+ for(const stage of milestones){
+  const plan=chestTownPlan(levels,stage,balance,academyReady,chests);
+  const required=constructionMinutes(plan.steps,buffs);
+  const covered=plan.reached>=stage&&!plan.blocked;
+  if(covered)affordable=stage;
+  if(covered&&required<=minutes){complete=stage;completed=plan;continue}
+  if(!next)next={stage,required,missingMinutes:Math.max(0,required-minutes),short:plan.short,blocked:plan.blocked};
+  if(!covered)break;
+ }
+ return {affordable,complete,completed,next,minutes,usedMinutes:constructionMinutes(completed.steps,buffs)};
+}
+function chestUpgradeOptions(levels,balance,academyReady,chests,buffs,speedups,withChests){
+ const closed=upgradePotential(levels,balance,academyReady,[],buffs,speedups);
+ const options=[];
+ const milestones=Array.from({length:10},(_,i)=>i-9).concat([5,10,15]);
+ for(const stage of milestones){
+  if(stage<=closed.affordable||stage>withChests.affordable)continue;
+  const plan=chestTownPlan(levels,stage,balance,academyReady,chests);
+  const minutes=constructionMinutes(plan.steps,buffs);
+  if(plan.reached<stage||plan.blocked||!plan.chestPlan.covered)continue;
+  const count=plan.chestPlan.used.flat().reduce((sum,n)=>sum+n,0);
+  if(count>0)options.push({stage,count,minutes,missingMinutes:Math.max(0,minutes-withChests.minutes),truegold:plan.total[0],used:plan.chestPlan.used});
+ }
+ return {closedStage:closed.complete,closedAffordable:closed.affordable,options};
+}
+function chestOptionMarkup(option,day){
+ const labels=['Custom Lv.1','Custom Lv.2','Custom Lv.3','Secured Lv.1','Secured Lv.2','Secured Lv.3'];
+ const rows=option.used.map((row,i)=>{const items=row.map((n,k)=>n?fmt(n)+' × '+labels[k]:'').filter(Boolean);return items.length?'<div><strong>'+esc(resources[i])+':</strong> '+esc(items.join(' · '))+'</div>':''}).join('');
+ const points=option.truegold*truegoldRate(day)+scorePrep(day,{buildMinutes:option.minutes});
+ return '<details class="chest-option"><summary><strong>'+esc(townLevel(option.stage))+'</strong><span>'+fmt(option.count)+' chests</span><span>'+esc(minutesLabel(option.minutes)||'0h')+'</span></summary>'+rows+'<div>Truegold: '+fmt(option.truegold)+' · '+(option.missingMinutes?'Potential points if completed: ':'Projected KvK points: ')+fmt(points)+'</div><div class="'+(option.missingMinutes?'estimate-short':'potential-ready')+'">'+(option.missingMinutes?'Additional speedups needed: '+esc(minutesLabel(option.missingMinutes)):'Ready with current speedups')+'</div></details>';
+}
+function readUpgrade(form,buffs,speedups){
+ const stocks=Object.fromEntries(resources.filter(type=>form['resource'+type]!==undefined&&form['resource'+type]!=='')
+  .map(type=>[type,resourceAmount(form['resource'+type])]))
+ const levels=Object.fromEntries(Object.keys(townNames).map(building=>{
+  const value=form[building+'Stage']
+  return [building,value==null||value===''?null:Number(value)]
+ }))
+ const academyReady=form.academyReady==='yes'
+ const chests=Array.from({length:6},(_,i)=>cleanChest(form['chest'+i]??0))
+ const setup={levels,academyReady,resources:stocks,chests}
+ if(chests.some((n,i)=>n!==Number(form['chest'+i]??0)))return {...setup,message:'Enter valid whole chest quantities.'}
+ const invalid=resources.find(type=>stocks[type]===null)
+ if(invalid)return {...setup,invalidResource:true,message:'Enter '+invalid.toLowerCase()+' as a whole amount, such as 850M or 1.2B.'}
+ if(levels.tc===null||resources.some(type=>stocks[type]===undefined)||form.held===''){
+  return {...setup,message:'Enter your Town Center level, Truegold, and all four resource balances.'}
+ }
+ if(!Number.isSafeInteger(Number(form.held))||Number(form.held)<0||!Object.values(speedups).every(n=>Number.isFinite(n)&&n>=0))return {...setup,message:'Enter valid Truegold and speedup balances.'}
+ const potential=upgradePotential(levels,[Number(form.held),...resources.map(type=>stocks[type])],academyReady,chests,buffs,speedups)
+ const chestOptions=chestUpgradeOptions(levels,[Number(form.held),...resources.map(type=>stocks[type])],academyReady,chests,buffs,speedups,potential)
+ const plan=potential.completed, targetStage=potential.complete
+ const route=Object.entries(townNames).map(([building,name])=>{
+  const stages=plan.steps.filter(step=>step.building===building)
+  return stages.length?name+' '+stages.length+' stages to '+townLevel(stages.at(-1).stage).replace('TC30','Lv. 30'):''
+ }).filter(Boolean).join(' · ')
+ const short=plan.short.map((amount,i)=>amount?costNames[i]+' '+fmt(amount):'').filter(Boolean).join(' · ')
+ return {...setup,targetStage,chestOptions,chestPlan:plan.chestPlan,currentTC:townLevel(levels.tc),targetTC:townLevel(targetStage),projectedTC:townLevel(potential.affordable),currentStage:levels.tc,reachedStage:potential.affordable,completeStage:potential.complete,usedMinutes:potential.usedMinutes,availableMinutes:potential.minutes,next:potential.next,short,route,required:plan.total.map((amount,i)=>costNames[i]+' '+fmt(amount)).join(' · ')}
+}
+// Published base rates for the sample five-day Kingdom of Power schedule.
+const truegoldRate=index=>index===2?0:state.days[index].truegoldRate??([0,1,4].includes(index)?2000:0)
+function scoringSteps(goal,held,committed){
+ const levels=goal?.levels, stocks=goal?.resources
+ if(!levels||!Number.isInteger(levels.tc)||(!Object.hasOwn(levels,'range')&&Object.values(levels).some(level=>level<0))||!Number.isInteger(goal.targetStage)||goal.targetStage<levels.tc||
+   !resources.every(name=>Number.isFinite(stocks?.[name])))return []
+ const budget=committed>0?Math.min(held,committed):held
+ if(!Number.isFinite(budget)||budget<0)return []
+ return chestTownPlan(levels,goal.targetStage,[budget,...resources.map(name=>stocks[name])],goal.academyReady,goal.chests).affordableSteps
+}
+function projectedPoints(upgradePlans=state.upgradePlans){
+ const byRequest=new Map(), byAlliance=new Map(), byDay=state.days.map(()=>0), seen=new Map(), activity=new Map(), generalLeft=new Map()
+ let total=0
+ const add=(day,alliance,points)=>{
+  byDay[day]+=points
+  byAlliance.set(alliance,(byAlliance.get(alliance)??0)+points)
+  total+=points
+ }
+ const groupKey=entry=>JSON.stringify([entry.day,playerKey(entry)])
+ const standalone=new Set(upgradePlans.map(groupKey))
+ const requests=[...state.requests,...upgradePlans].sort((a,b)=>state.days[a.day].date.localeCompare(state.days[b.day].date)||
+  (a.slot??'99:99').localeCompare(b.slot??'99:99')||a.created-b.created)
+ for(const request of requests){
+  if(request.day===2)continue
+  if(['Cancelled','Missed'].includes(request.status))continue
+  const group=groupKey(request), rate=truegoldRate(request.day), role=roleType(request.role)
+  if(!activity.has(group))activity.set(group,{day:request.day,alliance:request.alliance,appointment:{}})
+  const {appointment}=activity.get(group)
+  const minutesField={Construction:'buildMinutes',Research:'researchMinutes',Training:'trainMinutes'}[role]
+  if(minutesField&&!request.standalone){
+   const player=playerKey(request)
+   const left=generalLeft.get(player)??state.backpacks[player]?.speedups.General??Infinity
+   const general=Math.min(left,Math.max(0,speedHours(request,'General')||0))
+   generalLeft.set(player,left-general)
+   appointment[minutesField]=Math.max(appointment[minutesField]??0,Math.round((speedHours(request,role)+general)*60))
+  }
+  appointment.hammers=Math.max(appointment.hammers??0,request.hammers??0)
+  if(role!=='Construction'||!rate||(!request.standalone&&standalone.has(group)))continue
+  const id=playerKey(request)
+  if(!seen.has(id))seen.set(id,new Set())
+  const stages=seen.get(id)
+  let points=0
+  for(const step of scoringSteps(request.upgrade,request.held,request.tg)){
+   const key=step.building+':'+step.stage
+   if(stages.has(key))continue
+   stages.add(key)
+   points+=step.truegold*rate
+  }
+  byRequest.set(request.id,points)
+  add(request.day,request.alliance,points)
+ }
+ for(const {day,alliance,appointment} of activity.values())add(day,alliance,scorePrep(day,appointment))
+ return {byRequest,byAlliance,byDay,total}
+}
+function projectionLine(points){
+ return points===undefined?'':'<div class="estimate-short"><strong>'+fmt(points)+' projected Prep points</strong> from Truegold</div>'
+}
+function upgradePlanKey(record,index=record.day){
+ return 'upgrade:'+JSON.stringify([index,playerKey(record)])
+}
+function readSpeedups(values){
+ return Object.fromEntries(speedTypes.map(type=>[type,Number(values[type+'Days']||0)*24+Number(values[type+'Hours']||0)]))
+}
+function availableInventory(profile,except){
+ const inventory=state.backpacks[playerKey(profile)]
+ if(!inventory)return null
+ const available={...inventory,speedups:{...inventory.speedups}}
+ for(const request of state.requests){
+  if(request.day===2||request.id===except||['Cancelled','Missed'].includes(request.status)||playerKey(request)!==playerKey(profile))continue
+  if(!done(request)){
+   available.held-=request.tg??0
+   available.hammers-=request.hammers??0
+  }
+  for(const type of speedTypes){
+   if(!done(request)||type==='General')available.speedups[type]-=speedHours(request,type)||0
+  }
+ }
+ return available
+}
+function slotConflict(date,role,profile,time,except){
+ return state.requests.some(request=>request.id!==except&&state.days[request.day].date===date&&request.slot&&
+  !['Cancelled','Missed'].includes(request.status)&&(playerKey(request)===playerKey(profile)||request.role.toLowerCase()===role.toLowerCase())&&
+  Math.abs(mins(request.slot)-mins(time))<10)
+}
+function availableSlots(config,role,profile,except,selected){
+ let html='<option value="">'+(role==='Materials / no title'?'No appointment needed':'Choose a 10-minute slot')+'</option>'
+ if(role==='Materials / no title')return html
+ const start=mins(config.slotStart??'00:00'), end=config.slotEnd==='23:59'||!config.slotEnd?1440:mins(config.slotEnd)
+ for(let minute=start;minute+10<=end;minute+=10){
+  const slot=[Math.floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':')
+  if(slotConflict(config.date,role,profile,slot,except))continue
+  const local=new Date(config.date+'T'+slot+':00Z').toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+  html+='<option value="'+slot+'"'+(slot===selected?' selected':'')+'>'+slot+' UTC · '+esc(local)+' local</option>'
+ }
+ return html
+}
+const minutesLabel=minutes=>[Math.floor(minutes/1440)?Math.floor(minutes/1440)+'d':'',
+  Math.floor(minutes/60)%24?Math.floor(minutes/60)%24+'h':'',minutes%60?minutes%60+'m':''].filter(Boolean).join(' ')
+function constructionMinutes(stages,buffs){
+ const bonus=(buffs?.speed??0)+(buffs?.wolf??0)+(buffs?.minister?10:0)+(buffs?.kvk?5:0)+(buffs?.groundworks?10:0)
+ return stages.reduce((total,step)=>total+Math.ceil(step.minutes*(buffs?.doubleTime?8000:10000)/(10000+Math.round(bonus*100))),0)
+}
+
+function appointmentSpend(profile,role,old){
+ const backpack=state.backpacks[playerKey(profile)],type=roleType(role),speedups=Object.fromEntries(speedTypes.map(t=>[t,0]));
+ if(!backpack||!type)return {speedups,tg:0,hammers:0,held:backpack?.held??0};
+ const ledger=extraLedger(backpack,state.extraPlans?.[playerKey(profile)]??[],{except:old?.id});
+ if(ledger.error)return {speedups,tg:0,hammers:0,held:backpack.held,allocationError:ledger.error};
+ const c=ledger.claims[type+':'+day];
+ if(type==='Construction'){
+  const plan=ledger.constructionClaim;
+  if(!plan||plan.day!==day||!c)return {speedups,tg:0,hammers:0,held:backpack.held};
+  speedups.Construction=c.dedicated/60;speedups.General=c.general/60;
+  return {speedups,tg:plan.tg,hammers:0,held:backpack.held,upgrade:plan.upgrade,buildTime:{required:plan.minutes,generalNeeded:c.general,short:0}};
+ }
+ if(c){speedups[type]=c.dedicated/60;speedups.General=c.general/60}
+ else speedups[type]=ledger.sp[type]/60;
+ return {speedups,tg:0,hammers:0,held:backpack.held};
+}
+function appointmentReady(allocated){
+ if(allocated.allocationError)return false;
+ const goal=allocated.upgrade
+ if(!goal?.targetTC||!Number.isInteger(goal.targetStage))return true
+ const lastStage=scoringSteps(goal,allocated.tg,0).filter(step=>step.building==='tc').at(-1)?.stage??goal.levels?.tc
+ return lastStage>=goal.targetStage&&!allocated.buildTime?.short
+}
+function appointmentTarget(allocated){
+ if(allocated.allocationError)return allocated.allocationError;
+ return allocated.upgrade?.targetTC?allocated.upgrade.targetTC+' · '+(appointmentReady(allocated)?'OK':'Not enough to reach target'):''
+}
+function existingAppointment(profile,role){
+ return state.requests.some(r=>r.id!==editing&&r.day===day&&playerKey(r)===playerKey(profile)&&r.role===role&&!done(r))
+}
+function refreshAppointment(){
+ const form=$('request')
+ if(!form)return
+ const values=Object.fromEntries(new FormData(form)), slots=form.elements.slot
+ const old=state.requests.find(request=>request.id===editing), profile=old??state.profile
+ slots.innerHTML=availableSlots(state.days[day],values.role,profile,editing,slots.value)
+ slots.disabled=values.role==='Materials / no title'
+ slots.required=!slots.disabled
+ form.querySelector('[data-slot-field]').hidden=slots.disabled
+ const allocated=appointmentSpend(profile,values.role,old)
+ const duration=hours=>minutesLabel(Math.round(hours*60))
+ const parts=speedTypes.filter(name=>name!=='General'&&allocated.speedups[name]>0).map(name=>name+' '+duration(allocated.speedups[name]))
+ if(allocated.tg)parts.push(fmt(allocated.tg)+' Truegold')
+ if(allocated.hammers)parts.push(fmt(allocated.hammers)+' Forgehammers')
+ if(roleType(values.role))parts.push('General speedups this slot will use: '+(duration(allocated.speedups.General)||'0h'))
+ if(allocated.buildTime?.short)parts.push('Short '+minutesLabel(allocated.buildTime.short))
+ const existing=existingAppointment(profile,values.role)
+ $('appointment-target').textContent=existing?'You already have a booking for this title. Use Edit below.':appointmentTarget(allocated)
+ $('appointment-inventory').textContent=existing?'':parts.length?'From your Backpack: '+parts.join(' · '):'No Backpack items allocated to this selection.'
+ form.querySelector('button[type="submit"]').disabled=existing||!appointmentReady(allocated)
+ form.querySelector('button[type="submit"]').textContent=slots.disabled?(old?'Save changes':'Save request'):(old?'Save changes':'Reserve slot')
+}
+
+function upgradePlanner(){
+ const profile=state.profile,construction=view===7;
+ const previous=state.upgradePlans.find(plan=>plan.id===upgradePlanKey(profile,day));
+ const legacy=state.requests.find(request=>request.day===day&&playerKey(request)===playerKey(profile)&&request.upgrade?.levels&&!['Cancelled','Missed'].includes(request.status));
+ const inventory=state.backpacks[playerKey(profile)],entry=previous??legacy??inventory;
+ if(construction&&!inventory)return '<section class="panel"><h2>Construction</h2><p>Save your building levels, resources and speedups in Backpack first.</p><button data-view="0">Open Backpack</button></section>';
+ const identity='<div class="grid">'+field('In-game name','member','text',profile.member,'required maxlength="40"')+field('Alliance tag','alliance','text',profile.alliance,'required maxlength="8"')+field('Truegold on hand','held','number',inventory?.held??entry?.held??0,'required min="0" max="1000000"')+field('Forgehammers on hand','bagHammers','number',inventory?.hammers??0,'min="0" max="1000000"')+resourceField('Gold on hand','goldStock',state.extraGold[playerKey(profile)]??0)+'</div>';
+ const buffs='<div class="construction-buffs"><strong class="buff-heading">Construction buffs</strong><div class="buff-row">'+
+  field('Build speed (%)','constructionBonus','number',inventory?.buffs?.speed??0,'min="0" max="10000" step="0.01"')+
+  field('Gray Wolf (%)','wolfBonus','number',inventory?.buffs?.wolf??0,'min="0" max="10000" step="0.01"')+
+  '<label class="check-label"><input type="checkbox" name="ministerBonus"'+(inventory?.buffs?.minister?' checked':'')+'> Minister +10%</label>'+
+  '<label class="check-label"><input type="checkbox" name="kvkBonus"'+(inventory?.buffs?.kvk?' checked':'')+'> KvK +5%</label>'+
+  '<label class="check-label"><input type="checkbox" name="groundworksBonus"'+(inventory?.buffs?.groundworks?' checked':'')+'> Groundworks +10%</label>'+
+  '<label class="check-label"><input type="checkbox" name="doubleTime"'+(inventory?.buffs?.doubleTime?' checked':'')+'> Double Time −20%</label>'+
+  '</div><small>Use your in-game Bonus Overview. Only add active bonuses not already included in Build speed; Double Time reduces build time. Alliance helps excluded.</small></div>';
+ const chestFields=chestInputs((inventory?.upgrade??entry?.upgrade)?.chests).replace('<div id="chest-options" aria-live="polite"></div><div id="chest-results" aria-live="polite"></div>','');
+ const buildings=buildingInputs(inventory?.upgrade??entry?.upgrade);
+ const inputs=identity+resourceInputs(inventory?.upgrade??entry?.upgrade)+'<h3 class="speed-heading">Speedups on hand</h3><div class="grid speed-grid">'+speedInputs(inventory)+'</div>'+chestFields;
+ if(!construction)return '<section class="panel"><h2>Your Backpack</h2><p class="hint">Save your inventory once. All calculators use these balances.</p><form id="upgrade-plan" novalidate>'+inputs+'<div id="chest-results" aria-live="polite"></div><div hidden>'+buildings+buffs+'</div><div class="actions backpack-actions backpack-save-only"><p id="bag-status" role="status" class="hint">'+(inventory?'Backpack saved in this browser.':'')+'</p><button type="submit" class="primary">Save Backpack</button></div></form></section>';
+ return '<section class="panel potential-top"><h2>Your Upgrade Potential</h2><div id="upgrade-estimate" aria-live="polite"></div><p id="potential-message" class="hint" role="status" hidden></p><div id="chest-opportunity" aria-live="polite" hidden></div></section><section class="panel"><h2>Construction</h2><p class="hint">Using saved Backpack inventory · Day '+(day+1)+' <button type="button" data-view="0">Edit Backpack</button></p><form id="upgrade-plan"><div hidden>'+inputs+'</div>'+buildings+buffs+'<div id="chest-options" aria-live="polite"></div><details class="potential-details"><summary>Upgrade and resource details</summary><div id="potential-detail"></div></details><button type="button" data-remove-upgrade="true"'+(previous?'':' hidden')+'>Remove this upgrade plan from tally</button><p id="bag-status" role="status" class="hint"></p><div class="actions backpack-actions"><button class="primary">Save Construction Plan</button><button type="button" data-view="3">Choose an appointment</button></div></form></section>';
+}
+function potentialCards(affordable,completable,points){
+ return '<div class="potential-cards"><div class="estimate-card"><span class="hint">Affordable with resources</span><strong class="estimate-level">'+esc(affordable)+'</strong></div>'+
+ '<div class="estimate-card"><span class="hint">Completable with speedups</span><strong class="estimate-level potential-ready">'+esc(completable)+'</strong></div>'+
+ '<div class="estimate-card"><span class="hint">Construction plan points</span><strong class="estimate-level">'+esc(points)+'</strong></div></div>'
+}
+
+function backpackInput(values){
+ const member=String(values.member??'').trim(),alliance=String(values.alliance??'').trim().toUpperCase();
+ if(!member||member.length>40)return {error:'Enter your in-game name (up to 40 characters).'};
+ if(!alliance||alliance.length>8)return {error:'Enter your alliance tag (up to 8 characters).'};
+ const integer=(x,max)=>String(x??'').trim()!==''&&Number.isSafeInteger(Number(x))&&Number(x)>=0&&Number(x)<=max;
+ if(!integer(values.held,1000000))return {error:'Enter a valid Truegold balance (use 0 if none).'};
+ if(!integer(values.bagHammers??0,1000000))return {error:'Enter a valid Forgehammer balance (use 0 if none).'};
+ const gold=resourceAmount(values.goldStock??'0');if(!Number.isSafeInteger(gold))return {error:'Check Gold: enter 0, a whole amount, or a value such as 850M.'};
+ const stocks={};for(const r of resources){const n=resourceAmount(values['resource'+r]);if(!Number.isSafeInteger(n))return {error:'Check '+r+': enter 0, a whole amount, or a value such as 850M or 1.2B.'};stocks[r]=n}
+ const speedups={};for(const t of speedTypes){const d=values[t+'Days'],h=values[t+'Hours'];if(!integer(d,10000)||String(h??'').trim()===''||!Number.isFinite(Number(h))||Number(h)<0||Number(h)>24)return {error:'Check '+t+' speedups: enter whole days and 0–24 hours.'};speedups[t]=Math.round((Number(d)*24+Number(h))*60)/60}
+ const chests=[];for(let i=0;i<6;i++){const n=values['chest'+i];if(!integer(n,100000000))return {error:'Check resource chest quantities: enter whole numbers or 0.'};chests.push(Number(n))}
+ return {member,alliance,held:Number(values.held),hammers:Number(values.bagHammers??0),gold,stocks,speedups,chests};
+}
+function saveBackpackInventory(values){
+ const result=backpackInput(values),status=$('bag-status');
+ if(result.error){status.textContent=result.error;status.classList.add('save-error');return false}
+ const {member,alliance,held,hammers,gold,stocks,speedups,chests}=result,id=playerKey({member,alliance}),old=state.backpacks[id],oldProfile=state.profile,oldGold=state.extraGold[id];
+ // Inventory is saved independently of the construction calculator and hidden fields.
+ const levels=old?.upgrade?.levels??Object.fromEntries(Object.keys(townNames).map(k=>[k,null]));
+ const buffs=old?.buffs??{speed:0,wolf:0,minister:false,kvk:false,groundworks:false,doubleTime:false};
+ const upgrade={...(old?.upgrade??{}),levels,academyReady:old?.upgrade?.academyReady??false,resources:stocks,chests};
+ const hogInventory={...(old?.hogInventory??{})};for(const [k,l] of Object.entries(hogExtraFields)){if(!Object.hasOwn(values,'hog_'+k))continue;const v=String(values['hog_'+k]??'').trim(),n=Number(v);if(!v||!Number.isSafeInteger(n)||n<0||n>1000000000){status.textContent='Check '+l+': enter a whole quantity or 0.';status.classList.add('save-error');return false}hogInventory[k]=n}
+ const record={...old,member,alliance,held,hammers,speedups,buffs,upgrade,hogInventory,constructionSeparated:old?.constructionSeparated??true};
+ state.backpacks[id]=record;state.profile={member,alliance};state.extraGold[id]=gold;
+ try{localStorage.setItem(key,JSON.stringify(state))}
+ catch{if(old)state.backpacks[id]=old;else delete state.backpacks[id];if(oldGold===undefined)delete state.extraGold[id];else state.extraGold[id]=oldGold;state.profile=oldProfile;status.textContent='Unable to save: browser storage is blocked or full. Open the site in your normal browser.';status.classList.add('save-error');return false}
+ try{const p=JSON.parse(localStorage.getItem('k2487-ocr-dev-import-review')||'null');if(p?.profile===id)localStorage.removeItem('k2487-ocr-dev-import-review')}catch{}
+ status.classList.remove('save-error');status.textContent='Backpack saved in this browser.';return true;
+}
+function updateEstimate(persist=false){
+ const form=$('upgrade-plan'), estimate=$('upgrade-estimate'), detail=$('potential-detail'), message=$('potential-message')
+ if(!form||(!estimate&&view!==0))return
+ const values=Object.fromEntries(new FormData(form))
+ if(view===0&&persist&&!saveBackpackInventory(values))return false;
+ const member=(values.member??'').trim(), alliance=(values.alliance??'').trim().toUpperCase()
+ const buffs={speed:Number(values.constructionBonus||0),wolf:Number(values.wolfBonus||0),minister:values.ministerBonus==='on',kvk:values.kvkBonus==='on',groundworks:values.groundworksBonus==='on',doubleTime:values.doubleTime==='on'}
+ const validBuffs=[buffs.speed,buffs.wolf].every(bonus=>Number.isFinite(bonus)&&bonus>=0&&bonus<=10000)
+ function emptyPotential(note){estimate.innerHTML=potentialCards('—','—','—');detail.textContent='';if($('chest-results'))$('chest-results').innerHTML='';$('chest-options').innerHTML='';$('chest-opportunity').hidden=true;$('chest-opportunity').textContent='';message.textContent=note;message.hidden=false}
+ if(!validBuffs){if(estimate)emptyPotential('Enter a valid percentage for each construction buff.');else $('bag-status').textContent='Check your saved construction buffs.';return}
+ let goal;
+ try{goal=readUpgrade(values,buffs,readSpeedups(values))}
+ catch(error){if(view!==0)throw error;goal={message:'Construction preview unavailable.'}}
+ if(persist&&view!==0&&form.checkValidity()&&member&&alliance&&Number.isSafeInteger(Number(values.held||0))&&Number(values.held||0)>=0){
+  const resourcesOnHand=Object.fromEntries(resources.map(type=>[type,resourceAmount(values['resource'+type])]))
+  if(resources.every(r=>Number.isFinite(resourcesOnHand[r]))){
+   const inventory={...state.backpacks[playerKey({member,alliance})],member,alliance,held:Number(values.held||0),hammers:Number(values.bagHammers||0),speedups:readSpeedups(values),buffs,
+    upgrade:{...goal,resources:resourcesOnHand},constructionSeparated:true}
+   state.backpacks[playerKey(inventory)]=inventory
+   state.profile={member,alliance}
+   try{localStorage.setItem(key,JSON.stringify(state));$('bag-status').textContent='Backpack saved in this browser.'}
+   catch{$('bag-status').textContent='Browser storage is unavailable.'}
+  }
+ }
+ if(view===0){
+  const panel=$('chest-results'), open=panel.querySelector('details')?.open;
+  const table=goal.message?'':chestResult(goal.chestPlan);
+  panel.innerHTML='<details class="chest-group"'+(open?' open':'')+'><summary><strong>Full chest allocation</strong><span>View breakdown</span></summary>'+(table||'<p class="hint">Enter valid Backpack balances to calculate your chest allocation.</p>')+'</details>';
+  if(persist)renderPrepCalendar();return true;
+ }
+ if(goal.message){emptyPotential(goal.message);return}
+ message.hidden=true;message.textContent=''
+ const id=upgradePlanKey({member,alliance},day)
+ const prior=state.upgradePlans.find(plan=>plan.id===id)
+ const item={id,member,alliance,day,role:'Construction',held:Number(values.held),tg:0,upgrade:goal,standalone:true,created:prior?.created??Date.now()}
+ const identified=Boolean(member&&alliance)
+ const plans=state.upgradePlans.filter(plan=>playerKey(plan)!==playerKey(item)).concat(item)
+ const points=identified?(projectedPoints(plans).byRequest.get(id)??0):
+  scoringSteps(goal,item.held,0).reduce((sum,step)=>sum+step.truegold*truegoldRate(day),0)
+ let added=Boolean(prior&&JSON.stringify(prior)===JSON.stringify(item))
+ if(persist){
+  if(!identified||!form.checkValidity()){ $('bag-status').textContent='Cannot save: check Backpack inventory and construction buffs.';return }
+  const candidate=extraLedger(state.backpacks[playerKey(item)],state.extraPlans[playerKey(item)]??[],{constructionPlans:plans});
+  if(candidate.error){$('bag-status').textContent=candidate.error;renderPrepCalendar();return}
+  const oldPlans=state.upgradePlans;
+  // Always replace earlier construction assignments, even if this day's plan already exists.
+  state.upgradePlans=plans;
+  state.profile={member,alliance};
+  try{localStorage.setItem(key,JSON.stringify(state));added=true;$('bag-status').textContent='Construction plan saved to Day '+(day+1)+'. Previous construction day replaced.'}
+  catch{state.upgradePlans=oldPlans;$('bag-status').textContent='Could not save construction plan: browser storage unavailable.'}
+ }
+ form.querySelector('[data-remove-upgrade]').hidden=!state.upgradePlans.some(plan=>plan.id===id)
+ const steps=scoringSteps(goal,item.held,0)
+ const personal=steps.reduce((sum,step)=>sum+step.truegold*truegoldRate(day),0)+scorePrep(day,{buildMinutes:goal.usedMinutes})
+ const next=goal.next
+ const nextShort=next?.short?.map((amount,i)=>amount?costNames[i]+' '+fmt(amount):'').filter(Boolean).join(' · ')
+ const duration=n=>minutesLabel(n)||'0h'
+ const fullLevel=stage=>stage===goal.currentStage?'No further full level':townLevel(stage)
+ estimate.innerHTML=potentialCards(fullLevel(goal.reachedStage),fullLevel(goal.completeStage),fmt(personal));if(persist)renderPrepCalendar();
+ const chestOpportunity=$('chest-opportunity'), chestOptionsPanel=$('chest-options')
+ const options=goal.chestOptions.options, first=options[0], last=options.at(-1)
+ chestOpportunity.hidden=false
+ const compare=(label,closed,opened)=>'<span>'+label+' <strong>'+esc(townLevel(closed))+'</strong> → <strong>'+esc(townLevel(opened))+'</strong></span>'
+ chestOpportunity.innerHTML='<div class="chest-compare">'+compare('Affordable (closed → opened)',goal.chestOptions.closedAffordable,goal.reachedStage)+compare('Completable (closed → opened)',goal.chestOptions.closedStage,goal.completeStage)+'</div>'+(first?'<a href="#chest-options" class="chest-link">See '+options.length+' upgrade '+(options.length===1?'option':'options')+' ↓</a>':'<small>No extra full level unlocked by chests.</small>')
+ const wasOpen=$('chest-options').querySelector('details.chest-group')?.open
+ chestOptionsPanel.innerHTML=first?'<details class="chest-group"'+(wasOpen?' open':'')+'><summary><strong>Upgrade options with custom chests</strong><span>'+options.length+' available</span></summary><p class="hint">Choose one route. Counts are totals from current buildings. Options needing more speedups are marked; they are not included in your achievable score.</p>'+options.map(option=>chestOptionMarkup(option,day)).join('')+'</details>':''
+ const link=chestOpportunity.querySelector('a')
+ if(link)link.addEventListener('click',()=>{const group=chestOptionsPanel.querySelector('details.chest-group');if(group)group.open=true})
+
+
+ detail.innerHTML='<div>Current: '+esc(goal.currentTC)+' · Calculated through TG3</div>'+
+  '<div>Speedups needed: <strong>'+esc(duration(goal.usedMinutes))+'</strong> · Available: '+esc(duration(goal.availableMinutes))+'</div>'+
+  (next?'<div class="estimate-card"><strong>Next full level: '+esc(townLevel(next.stage))+'</strong>'+
+    (next.blocked?'<div class="estimate-short">'+esc(next.blocked)+'</div>':'')+
+    (nextShort?'<div class="estimate-short">Still need: '+esc(nextShort)+'</div>':'')+
+    (!next.blocked&&next.missingMinutes?'<div class="estimate-short">Additional speedups: '+esc(duration(next.missingMinutes))+'</div>':'')+'</div>':'')+
+  (goal.route?'<p>'+esc(goal.route)+'</p><p>'+esc(goal.required)+'</p>':'')+
+  '<small>Full levels only. Truegold and construction speedup points for the selected day. Natural construction time and alliance helps excluded. No points for opening chests.</small>'
+}
+function upgradeSummary(goal,details=false){
+ if(!goal)return ''
+ const stocks=resources.filter(type=>Number.isFinite(goal.resources?.[type]))
+  .map(type=>type+' '+fmt(goal.resources[type]))
+ if(!goal.projectedTC){
+  const notes=[goal.message,goal.prerequisites,...stocks].filter(Boolean)
+  return notes.length?'<div class="upgrade-summary">'+esc(notes.join(' · '))+'</div>':''
+ }
+ const calculated=Boolean(goal.levels)
+ const headline=calculated&&goal.reachedStage===goal.currentStage?'No additional stage covered':goal.projectedTC
+ const progress=calculated&&goal.reachedStage>0&&goal.reachedStage%5!==0
+  ? Math.floor(goal.reachedStage/5)===0?'Partial progress toward TG1':'Partial progress toward TG'+(Math.floor(goal.reachedStage/5)+1)
+  : ''
+ const target=goal.targetTC?((calculated&&!goal.prerequisites&&!goal.short?'Target covered: ':'Target: ')+goal.targetTC):''
+ const data=[goal.route&&'Upgrade sequence: '+goal.route,goal.required&&'Estimated cost: '+goal.required,stocks.length&&'Available: '+stocks.join(' · ')].filter(Boolean)
+ return '<div class="estimate-card"><span class="hint">'+(calculated?'Highest affordable Town Center stage':'Saved player estimate')+'</span>'+
+  '<strong class="estimate-level">'+esc(headline)+'</strong><div>'+esc([goal.currentTC&&'Current: '+goal.currentTC,target,progress].filter(Boolean).join(' · '))+'</div>'+
+  (goal.short?'<div class="estimate-short"><strong>Still need</strong> '+esc(goal.short)+'</div>':'')+
+  (goal.prerequisites?'<div class="estimate-short"><strong>Prerequisite</strong> '+esc(goal.prerequisites)+'</div>':'')+
+  (details&&data.length?'<details><summary>Upgrade and resource details</summary>'+data.map(line=>'<div>'+esc(line)+'</div>').join('')+'</details>':'')+'</div>'
+
+}
+function petDayGuide(){
+ return '<section class="panel"><h2>Day 3 · Pets &amp; Intel</h2><p class="hint">No title appointment needed.</p>'+
+  '<h3>Intel missions</h3><ul><li><strong>Tuesday 00:00 and 08:00 UTC</strong> · Do and collect.</li>'+
+  '<li><strong>Tuesday 16:00 UTC</strong> · Hold regular Intel.</li>'+
+  '<li><strong>Wednesday</strong> · Do and collect all day.</li></ul>'+
+  '<p><strong>Use</strong> · Hero shards, Roulette, pets, Masters, and Governor Charms.</p>'+
+  '<p><strong>Save for later</strong> · Truegold, speedups, Forgehammers, widgets, and Governor Gear.</p></section>'
+}
+async function loadSharedResults(){
+ const panel=$('shared-results')
+ try{
+  const {requests}=await queueFetch()
+  if(panel!==$('shared-results'))return
+  const byDay=state.days.map(()=>0), byAlliance=new Map()
+  let total=0, reported=0
+  for(const {day,alliance,projectedPoints:points} of requests){
+   if(!Number.isInteger(day)||day<0||day>=byDay.length||!Number.isSafeInteger(points)||points<0)continue
+   byDay[day]+=points
+   byAlliance.set(alliance,(byAlliance.get(alliance)??0)+points)
+   total+=points
+   reported++
+  }
+  panel.innerHTML='<div class="score">'+fmt(total)+'</div><p class="hint">Projected points from posted appointments with a saved estimate.</p>'+
+   '<div class="grid"><div><h3>By day</h3>'+state.days.map((entry,i)=>'<div>Day '+(i+1)+' · '+esc(i===2?'Pet Day':entry.name)+' · <strong>'+fmt(byDay[i])+'</strong></div>').join('')+
+   '</div><div><h3>By alliance</h3>'+([...byAlliance].sort((a,b)=>b[1]-a[1]).map(([alliance,points])=>'<div>'+esc(alliance)+' · <strong>'+fmt(points)+'</strong></div>').join('')||'<p class="hint">No projected points yet.</p>')+'</div></div>'+
+   (reported<requests.length?'<p class="hint">Some posted appointments have no saved estimate.</p>':'')
+ }catch{
+  if(panel===$('shared-results'))panel.textContent='Shared projections are unavailable. Reopen KvK results to retry.'
+ }
+}
+function navIcon(i){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+({"0":'<path d="M7 8V5a5 5 0 0 1 10 0v3M5 8h14v13H5zM8 12h8v5H8z"/>',"7":'<path d="M14 3l7 7-3 3-2-2-9 9-3-3 9-9-2-2z"/>',"4":'<path d="M9 3h6M10 3v7L4 20h16l-6-10V3M7 15h10"/>',"5":'<path d="M3 3l5 1 12 12-4 4L4 8zM21 3l-5 1L4 16l4 4L20 8z"/>',"6":'<ellipse cx="6" cy="7" rx="2" ry="3"/><ellipse cx="11" cy="4" rx="2" ry="3"/><ellipse cx="17" cy="6" rx="2" ry="3"/><ellipse cx="21" cy="11" rx="2" ry="3"/><path d="M5 18c0-3 4-7 7-7s7 4 7 7c0 5-5 2-7 2s-7 3-7-2Z"/>',"3":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18M7 15h2M12 15h2M7 18h2"/>',"2":'<path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a5 5 0 0 0 5 5M17 5h4v3a5 5 0 0 1-5 5M12 15v5M7 21h10"/>'}[i]||'')+'</svg>'}
+
+state.extraPlans??={};state.extraGold??={};
+const extraId=()=>playerKey(state.profile), extraList=()=>state.extraPlans[extraId()]??[];
+const extraCosts=[[[36,27,7,2],[58,44,10,3],[92,69,17,4],[120,90,21,5],[156,117,27,6],[186,140,33,7],[279,210,49,11],[558,419,98,21],[1394,1046,244,51],[2788,2091,488,102]],[[32,30,7,2],[51,48,10,3],[81,76,16,4],[105,99,21,5],[136,129,27,7],[163,154,32,8],[244,231,48,11],[488,461,95,22],[1220,1151,237,55],[2440,2301,474,109]],[[23,34,6,2],[36,54,9,4],[58,86,15,5],[75,111,19,6],[97,144,24,8],[117,173,29,10],[175,258,44,14],[349,516,87,28],[872,1290,217,70],[1743,2579,433,140]]];
+const extraSeconds=[12,17,24,32,44,60,83,113,131,152], extraRates=[3,4,5,8,12,18,25,35,45,60];
+let researchMode='quick';
+
+function extraLedger(b=state.backpacks[extraId()],plans=extraList(),options={}){
+ if(!b?.upgrade?.levels||!resources.every(r=>Number.isFinite(b.upgrade.resources?.[r])))return {error:'Save a complete Backpack first.'};
+ const stock=resources.map(r=>b.upgrade.resources[r]),chests=[...(b.upgrade.chests??Array(6).fill(0))],sp=Object.fromEntries(speedTypes.map(t=>[t,Math.max(0,Math.round((b.speedups[t]||0)*60))]));
+ const player=playerKey(b), localPlans=plans??state.extraPlans[player]??[];
+ let gold=Number(state.extraGold[player]||0),held=Number(b.held||0),construction=0,points=0,used={},byDay=state.days.map(()=>0),claims={},constructionClaim=null;
+ const keyFor=(kind,index)=>kind+':'+index;
+ function claim(kind,index,d,g,tg=0){const k=keyFor(kind,index),c=claims[k]??={dedicated:0,general:0,tg:0};c.dedicated+=d;c.general+=g;c.tg+=tg}
+ function debit(p,index){
+  const a=chestAllocation(p.cost,stock,chests);
+  const d=Number.isFinite(p.dedicatedMinutes)?p.dedicatedMinutes:Math.min(sp[p.kind],p.minutes);
+  const g=Number.isFinite(p.generalMinutes)?p.generalMinutes:p.minutes-d;
+  if(!a.covered||!Number.isSafeInteger(d)||!Number.isSafeInteger(g)||d<0||g<0||d+g!==p.minutes||d>sp[p.kind]||g>sp.General||p.gold>gold)return false;
+  for(let i=0;i<4;i++)stock[i]+=a.added[i]-p.cost[i];chests.splice(0,6,...a.remaining);sp[p.kind]-=d;sp.General-=g;gold-=p.gold;
+  claim(p.kind,index,d,g,p.tg??0);return true;
+ }
+ const candidates=(options.constructionPlans??state.upgradePlans).filter(p=>playerKey(p)===player&&[0,1,4].includes(p.day));
+ const saved=candidates.sort((a,c)=>(c.upgrade?.targetStage??-99)-(a.upgrade?.targetStage??-99)|| (c.created??0)-(a.created??0))[0];
+ const goal=saved?.upgrade??(!b.constructionSeparated?b.upgrade:{}), target=goal.targetStage??b.upgrade.levels.tc,constructionDay=saved?.day??0;
+ if(Number.isInteger(b.upgrade.levels.tc)&&target>b.upgrade.levels.tc){
+  const route=chestTownPlan(b.upgrade.levels,target,[held,...stock],b.upgrade.academyReady,chests),minutes=constructionMinutes(route.steps,b.buffs),tg=route.total[0];
+  if(route.blocked||route.reached<target||!debit({cost:route.total.slice(1),minutes,kind:'Construction',gold:0,tg},constructionDay))return {error:'Construction plan exceeds saved inventory. Review Backpack.'};
+  held-=tg;constructionClaim={day:constructionDay,targetStage:target,upgrade:{...b.upgrade,targetStage:target,targetTC:townLevel(target),completeStage:target},minutes,tg};
+  construction=route.steps.reduce((n,x)=>n+x.truegold*truegoldRate(constructionDay),0)+scorePrep(constructionDay,{buildMinutes:minutes});byDay[constructionDay]+=construction;
+ }
+ for(const p of localPlans){
+  const index=p.kind==='Training'?3:p.scoreDay;
+  if(!debit(p,index))return {error:'Saved plans exceed remaining inventory. Remove a plan or revise Backpack.',construction};
+  if(p.from)used[p.type+':'+p.from]=(used[p.type+':'+p.from]||0)+p.qty;points+=p.points;
+  const speedPoints=p.scoreDay>=0?scorePrep(p.scoreDay,{[p.kind==='Training'?'trainMinutes':'researchMinutes']:p.minutes}):0;
+  if(p.kind==='Training'){byDay[3]+=p.points-speedPoints;if(p.scoreDay>=0&&p.scoreDay<byDay.length)byDay[p.scoreDay]+=speedPoints;}else if(p.scoreDay>=0&&p.scoreDay<byDay.length)byDay[p.scoreDay]+=p.points;
+ }
+ // A booking for the same activity/day is a reservation of the same work, not another copy.
+ // Consume each local claim at most once and reserve any additional booking commitment.
+ const unmatched=Object.fromEntries(Object.entries(claims).map(([k,c])=>[k,{...c}]));
+ for(const request of state.requests){
+  if(request.id===options.except||playerKey(request)!==player||['Cancelled','Missed','Completed'].includes(request.status))continue;
+  const kind=roleType(request.role);if(!kind)continue;
+  const k=keyFor(kind,request.day),c=unmatched[k]??{dedicated:0,general:0,tg:0};
+  const d=Math.max(0,Math.round((speedHours(request,kind)||0)*60)),g=Math.max(0,Math.round((speedHours(request,'General')||0)*60)),tg=Math.max(0,request.tg||0);
+  const rd=Math.max(0,d-c.dedicated),rg=Math.max(0,g-c.general),rt=Math.max(0,tg-c.tg);
+  c.dedicated=Math.max(0,c.dedicated-d);c.general=Math.max(0,c.general-g);c.tg=Math.max(0,c.tg-tg);unmatched[k]=c;
+  if(kind==='Construction'&&rt>0&&request.day!==constructionDay&&constructionClaim)return {error:'A construction appointment reserves another day. Update its projection or remove the conflicting reservation.'};
+  if(rd>sp[kind]||rg>sp.General||rt>held)return {error:'An existing appointment exceeds remaining inventory. Review your saved plans or appointments.'};
+  // Legacy construction bookings may carry a full resource route; reserve it when not already covered by a matching local plan.
+  if(kind==='Construction'&&!(constructionClaim&&request.day===constructionDay)&&Number.isInteger(request.upgrade?.targetStage)&&Number.isInteger(b.upgrade.levels.tc)&&request.upgrade.targetStage>b.upgrade.levels.tc){
+   const route=chestTownPlan(b.upgrade.levels,request.upgrade.targetStage,[held,...stock],b.upgrade.academyReady,chests);
+   if(route.blocked||route.reached<request.upgrade.targetStage)return {error:'An existing construction appointment exceeds remaining resources. Review your saved plans.'};
+   const a=chestAllocation(route.total.slice(1),stock,chests);for(let i=0;i<4;i++)stock[i]+=a.added[i]-route.total[i+1];chests.splice(0,6,...a.remaining);
+  }
+  sp[kind]-=rd;sp.General-=rg;held-=rt;
+ }
+ return {stock,chests,sp,gold,held,construction,points,used,byDay,claims,constructionClaim};
+}
+
+state.petPlans??={};
+const petRates=[1150,15000,50],petLabels=['Common Taming Marks','Advanced Taming Marks','Pet Advancement Score increase'];
+const petPlan=()=>state.petPlans[extraId()]??{stock:[0,0,0],d3:[0,0,0]};
+function petScores(p=petPlan()){const d3=p.d3.reduce((n,v,i)=>n+v*petRates[i],0),all=p.stock.reduce((n,v,i)=>n+v*petRates[i],0);return [d3,all-d3]}
+function petMarkup(){
+ const p=petPlan(),n=(label,name,v)=>field(label,name,'number',v,'required min="0" max="1000000000" step="1"');
+ return '<section class="panel"><h2>Pet Points Calculator</h2><p class="hint">Enter the total materials you plan to spend, then allocate the amount for Day 3. The remainder goes to Day 5.</p><form id="pet-form"><div class="grid pet-grid">'+petLabels.map((label,i)=>'<fieldset><legend>'+label+'</legend><small>'+fmt(petRates[i])+' points each</small>'+n('Total planned','stock'+i,p.stock[i])+n('Use on Day 3','d3'+i,p.d3[i])+'<p class="hint">Day 5: <strong id="pet-left'+i+'">0</strong></p></fieldset>').join('')+'</div><div class="actions"><button type="button" data-pet-all="3">All Day 3</button><button type="button" data-pet-all="5">All Day 5</button></div><div id="pet-estimate" aria-live="polite"></div><div class="actions"><button class="primary" id="pet-save">Save Pet Plan</button></div></form><p class="hint">Advancement score is the expected increase, not total pet score. Food alone does not award advancement points. Check the in-game scoring table.</p></section>'+petDayGuide();
+}
+function petRead(){
+ const form=$('pet-form');if(!form)return null;
+ const stock=[0,1,2].map(i=>Number(form.elements['stock'+i].value)),d3=[0,1,2].map(i=>Number(form.elements['d3'+i].value));
+ const valid=form.checkValidity()&&stock.every((v,i)=>Number.isSafeInteger(v)&&Number.isSafeInteger(d3[i])&&d3[i]>=0&&d3[i]<=v);
+ const p={stock,d3},scores=petScores(p);
+ stock.forEach((v,i)=>{$('pet-left'+i).textContent=fmt(Math.max(0,v-d3[i]))});
+ $('pet-save').disabled=!valid||!state.profile.member||!state.profile.alliance;
+ $('pet-estimate').innerHTML=valid?'<div class="potential-cards"><div class="estimate-card">Day 3<strong class="estimate-level">'+fmt(scores[0])+'</strong></div><div class="estimate-card">Day 5<strong class="estimate-level">'+fmt(scores[1])+'</strong></div><div class="estimate-card">Pet points<strong class="estimate-level">'+fmt(scores[0]+scores[1])+'</strong></div></div>':'<p class="hint">Day 3 allocation cannot exceed the total planned materials.</p>';
+ if(!state.profile.member||!state.profile.alliance)$('pet-estimate').insertAdjacentHTML('beforeend','<p class="hint">Save your player name and alliance in Backpack before saving pet plans.</p>');
+ return valid?p:null;
+}
+document.addEventListener('input',e=>{if(e.target.form?.id==='pet-form')petRead()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pet-all]');if(!b||!$('pet-form'))return;const f=$('pet-form');for(let i=0;i<3;i++)f.elements['d3'+i].value=b.dataset.petAll==='3'?f.elements['stock'+i].value:0;petRead()});
+document.addEventListener('submit',e=>{if(e.target.id!=='pet-form')return;e.preventDefault();const p=petRead();if(!p||$('pet-save').disabled)return;state.petPlans[extraId()]=p;save('Pet plan saved locally.')});
+
+function renderPrepCalendar(){
+ const ledger=extraLedger(), values=ledger.byDay??state.days.map(()=>0), valid=!ledger.error, pets=petScores();values[2]+=pets[0];values[4]+=pets[1];
+ const short=n=>n>=1000000?Number((n/1000000).toFixed(2))+'M':n>=1000?Number((n/1000).toFixed(1))+'K':fmt(n);
+ $('days').innerHTML=state.days.map((x,i)=>'<button data-day="'+i+'" aria-pressed="'+(i===day)+'" class="'+(i===day?'active':'')+'" title="'+esc(valid?fmt(values[i])+' projected points':ledger.error)+'"><span class="prep-date">'+esc(new Date(x.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}))+' · Day '+(i+1)+'</span><span class="prep-name">'+esc(i===2?'Pet Day':x.name)+'</span><strong class="prep-points">'+(valid?short(values[i]):'—')+'</strong></button>').join('');
+ $('calendar-total').innerHTML='<span>Total Projected KvK Points <small>· Personal</small></span><strong>'+ (valid?fmt(ledger.construction+ledger.points+pets[0]+pets[1]):'—')+'</strong>'+(valid?'':'<small class="calendar-note">'+esc(ledger.error)+'</small>');
+ $('calendar-total').title='Local saved plans only. Quick research and troop projections are estimates. Not added to shared kingdom totals.';
+}
+
+state.trainingSettings??={};
+function simpleTrainingMarkup(){
+ const l=extraLedger(),settings=state.trainingSettings[extraId()]??{},n=(label,name,value=0,step='1')=>field(label,name,'number',value,'required min="0" max="1000000000000" step="'+step+'"');
+ const tier=(count,selected)=>Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===selected?'selected':'')+'>T'+(i+1)+'</option>').join('');
+ const plans=extraList().map((p,i)=>p.kind==='Training'?'<div class="row">'+esc(p.name)+' · '+fmt(p.points)+' points <button type="button" data-extra-remove="'+i+'">Remove</button></div>':'').join('');
+ return '<section class="panel"><h2>Troop Training</h2><p class="hint">Choose your troops and target tier. We calculate the maximum you can train using your remaining Backpack inventory.</p><p class="hint">'+(l.error?esc(l.error):'Training: '+(minutesLabel(l.sp.Training)||'0m')+' · Leftover General: '+(minutesLabel(l.sp.General)||'0m'))+'</p><form id="extra-form"><div class="training-mode"><label><input type="radio" name="actionMode" value="train" checked> Train New</label><label><input type="radio" name="actionMode" value="promote"> Promote</label></div><div class="grid training-simple-grid"><label>Troop type<select name="type"><option value="0">Infantry</option><option value="1">Cavalry</option><option value="2">Archers</option></select></label><label id="training-from" hidden>From tier<select name="from">'+tier(9,9)+'</select></label><label>Target tier<select name="to">'+tier(10,10)+'</select></label><div id="training-owned" hidden>'+n('Available troops to promote','owned')+'</div></div><label class="research-general-option"><input type="checkbox" name="includeGeneral"><span><strong>Use leftover General speedups</strong><small>'+(l.error?'Save Backpack first.':esc(minutesLabel(l.sp.General)||'0m')+' available after construction and other saved plans.')+'</small></span></label><div class="grid training-visible-settings"><label>Training camp level<select name="camp">'+[0,1,2,3].map(i=>'<option value="'+i+'" '+(i===Number(settings.camp??0)?'selected':'')+'>'+(i?'TG'+i:'Standard (no Truegold)')+'</option>').join('')+'</select></label>'+n('Total training speed %','bonus',settings.bonus??0,'0.01')+'</div><input type="hidden" name="scoreDay" value="-1"><input type="hidden" name="qty" value="0"><div id="extra-estimate"></div><p class="hint">Projected troop points automatically assigned to Day 4.</p><div class="actions"><button class="primary" id="extra-add" type="submit">Save Training Plan</button></div></form><p class="hint">Estimates use standard troop-tier rates; TG-specific points and costs require in-game verification.</p></section><section class="panel"><h2>Saved training plans</h2>'+(plans||'<p>No plans saved.</p>')+'</section>';
+}
+
+
+function extraMarkup(){
+ if(view===5)return simpleTrainingMarkup();
+ const l=extraLedger(),quick=researchMode==='quick',research=l.error?0:l.sp.Research,general=l.error?0:l.sp.General;
+ const n=(label,name,value=0,step='1',max=1000000000000)=>field(label,name,'number',value,'min="0" max="'+max+'" step="'+step+'" required');
+ const card=(label,value)=>'<div class="estimate-card"><span class="hint">'+label+'</span><strong class="estimate-level">'+esc(value)+'</strong></div>';
+ const plans=extraList().map((p,i)=>p.kind==='Research'?'<div class="row"><span>'+esc(p.name)+' · '+(minutesLabel(p.minutes)||'0m')+' · Day '+(p.scoreDay+1)+' · '+fmt(p.points)+' points</span> <button type="button" data-extra-remove="'+i+'">Remove</button></div>':'').join('');
+ const time='<h3 class="speed-heading">'+(quick?'Research speedups to use':'Base research duration')+'</h3><div class="grid research-time-grid">'+n('Days','days',quick?Math.floor(research/1440):0)+n('Hours','hours',quick?Math.floor(research%1440/60):0,'1',23)+n('Minutes','mins',quick?research%60:0,'1',59)+'</div>';
+ const advanced=quick?'':'<div class="grid">'+n('Research speed bonus (%)','bonus',0,'0.01',10000)+field('Technology / description','name','text','Research','required')+'</div><p class="hint">Use 0% if your duration already includes research bonuses.</p><details class="research-costs"><summary>Optional resource and gold costs</summary><p class="hint">Enter the costs shown in game to check affordability. Leave zero for a time-only estimate. Gold balance comes from Backpack.</p><div class="grid">'+resources.map(r=>resourceField(r+' required',r,0)).join('')+resourceField('Gold required','gold',0)+'</div><p class="hint">Remaining gold: '+(l.error?'—':fmt(l.gold))+' · <button type="button" data-view="0">Edit Backpack</button></p></details>';
+ return '<section class="panel"><h2>Research Planner</h2><div class="actions research-mode"><button type="button" data-research-mode="quick" class="'+(quick?'active':'')+'">Quick Plan</button><button type="button" data-research-mode="detailed" class="'+(!quick?'active':'')+'">Advanced Plan</button></div>'+
+ (l.error?'<p class="estimate-short">'+esc(l.error)+'</p><button data-view="0">Open Backpack</button>':'<div class="grid research-balances">'+card('Available Research',minutesLabel(research)||'0m')+card('Available General',minutesLabel(general)||'0m')+'</div>')+
+ '<form id="extra-form">'+time+(quick?'<button type="button" id="extra-max" class="research-max">Use All Research Speedups</button>':'')+
+ '<label class="research-general-option"><input type="checkbox" name="includeGeneral"><span><strong>Include remaining General speedups</strong><small>'+(quick?'Add the available General balance to this plan.':'Use General only if the research duration exceeds dedicated speedups.')+'</small></span></label>'+
+ advanced+
+ (quick?'<input type="hidden" name="scoreDay" value="1">':'<details class="research-costs"><summary>Other scoring day (optional)</summary><label>Speedup scoring day<select name="scoreDay"><option value="1">Day 2 · Research</option><option value="0">Day 1</option><option value="4">Day 5</option></select></label></details>')+
+ '<div id="extra-estimate" aria-live="polite"></div><div class="actions"><button class="primary" id="extra-add" type="submit">Save Research Plan</button></div></form><p class="hint">'+(quick?'Quick Plan estimates points from speedups only. Actual technology costs and available research are not verified.':'Advanced Plan checks entered costs; verify duration and cost against the game.')+'</p></section><section class="panel"><h2>Saved research plans</h2>'+(plans||'<p>No research plans saved.</p>')+'</section>';
+}
+function extraCalc(max=false){
+ const form=$('extra-form');if(!form)return;const f=Object.fromEntries(new FormData(form)),l=extraLedger(),training=view===5,quick=!training&&researchMode==='quick',kind=training?'Training':'Research';
+ if(l.error)throw Error(l.error);
+ const num=v=>Math.max(0,Math.min(1e12,Number(v)||0)), bonus=num(f.bonus), sd=Number(f.scoreDay);let p={kind,cost:[0,0,0,0],gold:0,minutes:0,points:0},cap=0;
+ if(training){const promoting=f.actionMode==='promote';$('training-from').hidden=!promoting;$('training-owned').hidden=!promoting;const budget=l.sp.Training+(form.elements.includeGeneral.checked?l.sp.General:0);const type=Number(f.type),from=promoting?Number(f.from):0,target=Number(f.to),to=target,tg=Number(f.camp);if(from>=to)throw Error('Choose a higher destination tier.');
+ const a=extraCosts[type][to-1],b=from?extraCosts[type][from-1]:[0,0,0,0],seconds=extraSeconds[to-1]-(from?extraSeconds[from-1]:0);
+ const spec=q=>({cost:a.map((v,i)=>(v-b[i])*q),minutes:Math.ceil(seconds*q/60/(1+bonus/100))});
+ let lo=0,hi=from?Math.max(0,Math.floor(num(f.owned))-(l.used[type+':'+from]||0)):1000000000;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2),x=spec(mid);if(x.minutes<=budget&&chestAllocation(x.cost,l.stock,l.chests).covered)lo=mid;else hi=mid-1;}
+ cap=lo;form.elements.qty.value=cap;const qty=Math.floor(num(form.elements.qty.value));p={...p,...spec(qty),qty,type,from,to,target,tg,points:qty*(extraRates[to-1]-(from?extraRates[from-1]:0)),name:fmt(qty)+' '+['Infantry','Cavalry','Archers'][type]+' '+(from?'T'+from+' → ':'')+'T'+to+(tg?' · TG'+tg+' camp':''),invalid:qty>cap||qty===0};
+ }else{
+ if(quick&&max){form.elements.days.value=Math.floor(l.sp.Research/1440);form.elements.hours.value=Math.floor(l.sp.Research%1440/60);form.elements.mins.value=l.sp.Research%60;}
+ const base=Math.floor(num(form.elements.days.value)*1440+num(form.elements.hours.value)*60+num(form.elements.mins.value));
+ p.minutes=quick?base+(form.elements.includeGeneral.checked?l.sp.General:0):Math.ceil(base/(1+bonus/100));p.name=quick?'Quick research':f.name;
+ if(!quick){p.cost=resources.map(r=>resourceAmount(f[r]));p.gold=resourceAmount(f.gold);if(![...p.cost,p.gold].every(Number.isSafeInteger))throw Error('Enter valid resource and gold costs, such as 850M or 0.');p.invalid=p.gold>l.gold||p.minutes>l.sp.Research+(form.elements.includeGeneral.checked?l.sp.General:0);}
+ if(quick){p.dedicatedMinutes=base;p.generalMinutes=form.elements.includeGeneral.checked?l.sp.General:0;if(base>l.sp.Research)p.invalid=true;}
+ }
+ if(!Number.isFinite(p.dedicatedMinutes)){p.dedicatedMinutes=Math.min(l.sp[kind],p.minutes);p.generalMinutes=p.minutes-p.dedicatedMinutes;}
+ const alloc=chestAllocation(p.cost,l.stock,l.chests);p.invalid=!!p.invalid||!alloc.covered||p.dedicatedMinutes>l.sp[kind]||p.generalMinutes>l.sp.General||p.minutes<=0;
+ p.scoreDay=sd;p.points+=sd>=0?scorePrep(sd,{[training?'trainMinutes':'researchMinutes']:p.minutes}):0;
+ $('extra-estimate').innerHTML=!training&&quick?'<div class="research-score"><span class="hint">Day 2 projected points</span><strong class="estimate-level">'+fmt(p.points)+'</strong><small>'+esc(minutesLabel(p.minutes)||'0m')+' speedups planned</small></div>'+(p.invalid?'<p class="estimate-short">Select speedups within your remaining inventory.</p>':''):'<div class="potential-cards"><div class="estimate-card"> '+(training?'Maximum affordable':'Resources')+'<strong class="estimate-level">'+(training?fmt(cap):quick?'Not checked':alloc.covered?'Covered':'Short')+'</strong></div><div class="estimate-card">Speedups<strong class="estimate-level">'+(minutesLabel(p.minutes)||'0m')+'</strong></div><div class="estimate-card">KvK points<strong class="estimate-level">'+fmt(p.points)+'</strong></div></div>'+(p.tg?'<p class="hint">TG'+p.tg+' camp projection uses standard T'+p.to+' rates; verify actual event points in game.</p>':'')+(training?'<details><summary>Resource breakdown</summary><p class="hint">'+resources.map((r,i)=>r+' '+fmt(p.cost[i])).join(' · ')+'</p></details>':'<p class="hint">'+resources.map((r,i)=>r+' '+fmt(p.cost[i])).join(' · ')+'</p>')+(p.invalid?'<p>Not covered by remaining inventory.</p>':'')+(alloc.used.some(r=>r.some(Boolean))?'<details><summary>Chest allocation</summary>'+chestResult(alloc)+'</details>':'');
+ $('extra-add').disabled=p.invalid||!form.checkValidity();return p;
+}
+function refreshExtra(){try{extraCalc()}catch(e){if($('extra-estimate'))$('extra-estimate').textContent=e.message;if($('extra-add'))$('extra-add').disabled=true;}}
+document.addEventListener('input',e=>{if(e.target.form?.id==='extra-form')refreshExtra()});
+document.addEventListener('change',e=>{if(e.target.form?.id==='extra-form')refreshExtra()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.researchMode){researchMode=b.dataset.researchMode;render()}else if(b.id==='extra-max'){try{extraCalc(true)}catch(e){refreshExtra()}}else if(b.dataset.extraRemove!==undefined){extraList().splice(Number(b.dataset.extraRemove),1);save('Plan removed.')}});
+document.addEventListener('submit',e=>{if(e.target.id!=='extra-form')return;e.preventDefault();try{const p=extraCalc();if(!p||$('extra-add').disabled)return;if(view===5)state.trainingSettings[extraId()]={camp:Number(e.target.elements.camp.value),bonus:Number(e.target.elements.bonus.value)};if(view===4&&researchMode==='detailed'&&p.gold>extraLedger().gold)return;(state.extraPlans[extraId()]??=[]).push(p);save('Plan saved locally.')}catch(e){refreshExtra()}});
+
+function appointmentDaySelector(){return '<section class="panel appointment-day-select"><label>Appointment day<select id="appointment-day">'+state.days.map((x,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>Day '+(i+1)+' · '+esc(x.name)+'</option>').join('')+'</select></label></section>'}
+function groupedNavigation(current){
+ const items=[[0,'Backpack'],[7,'Construction'],[4,'Research'],[5,'Troop Training'],[6,'Pets'],[3,'Appointments'],[2,'KvK Results']];
+ const mark=([i,x])=>'<button type="button" data-view="'+i+'" aria-pressed="'+(i===current)+'" class="'+(i===current?'active':'')+'">'+navIcon(i)+x+'</button>';
+ return '<div class="nav-group"><div class="nav-label">Personal</div>'+mark(items[0])+'<a href="./event-lab.html?tab=import"><span class="nav-sym">▧</span>Screenshot Import</a></div><div class="nav-group"><div class="nav-label">Kingdom vs Kingdom</div>'+items.slice(1).map(mark).join('')+'</div><div class="nav-group"><div class="nav-label">Hall of Governors <span class="nav-lock">🔒</span></div><a href="./event-lab.html"><span class="nav-sym">♛</span>HoG Planner</a><a href="./event-lab.html?tab=history"><span class="nav-sym">◷</span>Event History</a></div><div class="nav-foot">ONE FAMILY, ONE FIRE</div>';
+}
+function render(message=''){
+ $('notice').textContent=message
+ $('views').innerHTML=groupedNavigation(view);
+ $('days').hidden=false;$('days').style.display=''
+ renderPrepCalendar()
+ if(view===6){content.innerHTML=petMarkup();petRead()}else if(view===4||view===5){
+  content.innerHTML=extraMarkup();refreshExtra()
+ }else if(day===2&&view===3){
+  content.innerHTML=appointmentDaySelector()+petDayGuide()
+ }else if(view===0||view===7){
+  content.innerHTML=upgradePlanner()
+  updateEstimate()
+ }else if(view===3){
+  content.innerHTML=appointmentDaySelector()+requestSharedMarkup()
+  loadSharedQueue()
+  return
+ }else{
+  const submitted=state.scores.reduce((sum,r)=>sum+r.points,0), verified=state.scores.filter(r=>r.verified).reduce((sum,r)=>sum+r.points,0)
+  const totals={};for(const r of state.scores)totals[r.alliance]=(totals[r.alliance]??0)+r.points
+  const forecast='<section class="panel"><h2>Projected Prep points</h2><div id="shared-results" aria-live="polite">Loading shared appointment projections…</div></section>'
+  content.innerHTML=forecast+'<section class="panel"><h2>Final Prep points</h2><div class="grid"><div>Official kingdom score<div class="score">'+(state.official===null?'—':fmt(state.official))+'</div></div><div>Member-reported points<div class="score">'+fmt(submitted)+'</div></div><div>Verified member points<div class="score">'+fmt(verified)+'</div></div></div><form id="official"><div class="grid">'+field('Official kingdom score','points','number',state.official,'required min="0" max="1000000000000000"')+'</div><button class="primary">Save kingdom score</button></form></section><section class="panel"><h2>Submit final cumulative Prep points</h2><form id="score"><div class="grid">'+field('In-game name','member','text',state.profile.member,'required maxlength="40"')+field('Alliance tag','alliance','text',state.profile.alliance,'required maxlength="8"')+field('Final Prep points','points','number','','required min="0" max="1000000000000"')+'</div><button class="primary">Save final score</button></form></section><section class="panel"><h2>Alliance totals</h2><p>'+ (Object.entries(totals).map(([a,n])=>esc(a)+' '+fmt(n)).join(' · ')||'No scores reported yet.')+'</p><div class="scroll" tabindex="0" aria-label="Reported player scores"><table><thead><tr><th>Player</th><th>Alliance</th><th>Points</th><th>Verification</th></tr></thead><tbody>'+[...state.scores].sort((a,b)=>b.points-a.points).map(r=>'<tr><td>'+esc(r.member)+'</td><td>'+esc(r.alliance)+'</td><td>'+fmt(r.points)+'</td><td><button data-verify="'+esc(playerKey(r))+'">'+(r.verified?'Verified · undo':'Mark verified')+'</button></td></tr>').join('')+'</tbody></table></div></section>'
+  loadSharedResults()
+ }
+}
+document.addEventListener('change',event=>{
+ if(event.target.id==='appointment-day'){day=Number(event.target.value);editing=null;render();return}
+ if(event.target.form?.id==='upgrade-plan'&&view===7)updateEstimate()
+ if(event.target.form?.id==='request'&&event.target.name==='role')refreshAppointment()
+})
+document.addEventListener('input',event=>{
+ if(event.target.form?.id==='upgrade-plan')updateEstimate()
+})
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const id=e.target.id
+ if(id==='upgrade-plan'){updateEstimate(true);return}
+ if(day===2&&(id==='request'||id==='setup'||id==='upgrade-plan'))return
+ if(id==='official'){state.official=Number(f.points);save('Official score saved.');return}
+ if(id==='score'){f.member=f.member.trim();f.alliance=f.alliance.trim().toUpperCase();if(!f.member||!f.alliance)return render('Add a player name and alliance.');state.scores=state.scores.filter(r=>playerKey(r)!==playerKey(f)).concat({...f,points:Number(f.points),verified:false});save('Final score saved. One total per name and alliance.')}
+})
+const mins=time=>Number(time.slice(0,2))*60+Number(time.slice(3))
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return
+ const a=b.dataset
+ if('view'in a){
+  if(view===0&&[3,7].includes(Number(a.view))&&$('upgrade-plan')&&!updateEstimate(true))return
+ view=Number(a.view);if(view===7&&![0,4].includes(day))day=0;else if(view===4)day=1;else if(view===5)day=3;else if(view===6)day=2;editing=null;render();return}
+ if('day'in a){day=Number(a.day);view=[7,4,6,5,7][day];editing=null;render();return}
+ if(a.removeUpgrade){
+  const form=$('upgrade-plan'), values=Object.fromEntries(new FormData(form))
+  const id=upgradePlanKey(values,day)
+  state.upgradePlans=state.upgradePlans.filter(plan=>plan.id!==id)
+  if(state.backpacks[playerKey(values)])state.backpacks[playerKey(values)].constructionSeparated=true;
+  save('Upgrade plan removed from the projected tally.');return
+ }
+ if(a.edit){editing=a.edit;render();$('request').scrollIntoView({block:'nearest'});return}
+ if(a.copy){try{await navigator.clipboard.writeText(a.copy);$('notice').textContent='Player name copied.'}catch{$('notice').textContent='Player name: '+a.copy}return}
+ if(a.verify){const score=state.scores.find(r=>playerKey(r)===a.verify);score.verified=!score.verified;save('Verification updated.');return}
+ if(!a.action)return
+ const r=state.requests.find(row=>row.id===a.id)
+ if(a.action==='Reserved'){
+  const time=$('time-'+r.id).value
+  if(!time||mins(time)>1430){$('notice').textContent='Choose a UTC start time between 00:00 and 23:50.';return}
+  const clash=state.requests.some(x=>x.id!==r.id&&state.days[x.day].date===state.days[r.day].date&&x.slot&&!['Cancelled','Missed'].includes(x.status)&&(playerKey(x)===playerKey(r)||x.role===r.role)&&Math.abs(mins(x.slot)-mins(time))<10)
+  if(clash){$('notice').textContent='That overlaps a booking for this title or player.';return}
+  r.slot=time
+ }
+ r.status=a.action;save('Appointment status updated.')
+})
+
+$('nav-toggle').onclick=()=>{const open=$('views').classList.toggle('nav-open');$('nav-toggle').setAttribute('aria-expanded',String(open))};
+document.addEventListener('click',e=>{if(e.target.closest('#views [data-view]')){$('views').classList.remove('nav-open');$('nav-toggle').setAttribute('aria-expanded','false')}});
+function loadReviewedImport(){
+ if(view!==0)return;
+ let p;try{p=JSON.parse(localStorage.getItem('k2487-ocr-dev-import-review')||'null')}catch{return}
+ if(!p||p.profile!==playerKey(state.profile)||!p.values||!state.backpacks[p.profile])return;
+ const form=$('upgrade-plan');if(!form)return;
+ const labelMap={held:'held',hammers:'bagHammers',gold:'goldStock',Bread:'resourceBread',Wood:'resourceWood',Stone:'resourceStone',Iron:'resourceIron'};
+ for(const [k,n] of Object.entries(p.values)){
+  if(!Number.isSafeInteger(n)||n<0)continue;
+  if(speedTypes.includes(k)){if(n>10000*1440+1440)continue;const d=form.elements[k+'Days'],h=form.elements[k+'Hours'];if(d&&h){d.value=Math.floor(n/1440);h.value=(n%1440)/60}}
+  else{const target=labelMap[k]??(/^chest[0-5]$/.test(k)?k:Object.hasOwn(hogExtraFields,k)?'hog_'+k:null);if(target&&form.elements[target])form.elements[target].value=String(n)}
+ }
+ $('notice').textContent='Reviewed screenshot quantities are filled in. Verify them and press Save Backpack to commit; no inventory has been changed yet.';
+}
+render()
+loadReviewedImport()
+</script></html>
