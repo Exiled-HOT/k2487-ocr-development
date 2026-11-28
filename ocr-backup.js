@@ -25,17 +25,53 @@ function cells(g,width,height){
 }
 function descriptor(data){const out=[];for(let i=0;i<data.length;i+=4)out.push(data[i],data[i+1],data[i+2]);return out}
 function distance(a,b){if(a?.length!==featureSize||b?.length!==featureSize)return Infinity;let d=0;for(let i=0;i<a.length;i++)d+=Math.abs(a[i]-b[i]);return d/(a.length*255)}
-function matchIcon(features,catalog){
+
+// Tile-mask-v1: real screenshot training data; preserve shield/subtype and denomination,
+// mask notification and quantity. Detect complete four-column tiles, never partial rows.
+function autoTilesPixels(data,w,h){
+ if(w<200||h<200||data.length!==w*h*4)return [];
+ const median=arr=>{arr.sort((a,b)=>a-b);return arr[Math.floor(arr.length/2)]},bg=[];
+ for(let k=0;k<3;k++){const a=[];for(let y=Math.floor(h*.30);y<h;y+=4)for(let x=Math.floor(w*.26);x<Math.floor(w*.27);x+=2)a.push(data[(y*w+x)*4+k]);if(!a.length)return [];bg.push(median(a))}
+ // Source layout has beige gutters. Reject unrelated screenshot backgrounds.
+ if(!(bg[0]>160&&bg[1]>130&&bg[2]>100&&bg[0]>bg[1]&&bg[1]>bg[2]))return [];
+ const mask=new Uint8Array(w*h);
+ for(let i=0;i<mask.length;i++)mask[i]=Math.max(...bg.map((v,k)=>Math.abs(v-data[i*4+k])))>24?1:0;
+ const avg=(y,a,b)=>{a=Math.max(0,a);b=Math.min(w,b);let n=0;for(let x=a;x<b;x++)n+=mask[y*w+x];return b>a?n/(b-a):1};
+ const out=[];
+ for(const c of [.146,.388,.63,.872]){
+  const x=Math.floor(c*w),q=Math.floor(.045*w),q2=Math.floor(.104*w),q3=Math.floor(.119*w);
+  for(const gutter of [false,true]){
+   let begin=-1,last=-1;const gap=Math.max(3,Math.round((gutter?12:7)*w/880));
+   function finish(){if(begin<0)return;const ht=last+1-begin;if(begin>=.075*h&&ht>.16*w&&ht<.23*w){
+    const a=Math.floor(begin+ht*.25),b=Math.floor(begin+ht*.75),col=p=>{let n=0;for(let y=a;y<b;y++)n+=mask[y*w+p];return n>(b-a)*.5};
+    if(col(x)){let l=x,rr=x;while(l>0&&col(l-1))l--;while(rr<w-1&&col(rr+1))rr++;const wd=rr+1-l;
+     if(wd>.16*w&&wd<.23*w&&!out.some(t=>Math.abs(t.x-l)<.012*w&&Math.abs(t.y-begin)<.012*w))out.push({x:l,y:begin,w:wd,h:ht,qty:{x:l+wd*.34,y:begin+ht*.73,w:wd*.64,h:ht*.25}});
+    }}begin=-1;last=-1;
+   }
+   for(let y=0;y<h;y++){const good=avg(y,x-q,x+q)>.55&&(!gutter||avg(y,x-q3,x-q2)<.45&&avg(y,x+q2,x+q3)<.45);
+    if(good){if(last>=0&&y-last>gap)finish();if(begin<0)begin=y;last=y}else if(last>=0&&y-last>gap)finish()
+   }finish()
+  }
+ }
+ return out.sort((a,b)=>a.y-b.y||a.x-b.x);
+}
+function imagePixels(image){const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);return {data:ctx.getImageData(0,0,w,h).data,w,h}}
+function autoTiles(image){const p=imagePixels(image);return autoTilesPixels(p.data,p.w,p.h)}
+function tileFeaturesPixels(p,box){const out=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const u=(i+.5)/16,v=(j+.5)/16;if(v>.75&&u>.36||v<.18&&u>.80){out.push(128,128,128);continue}const x=Math.min(p.w-1,Math.floor(box.x+u*box.w)),y=Math.min(p.h-1,Math.floor(box.y+v*box.h)),k=(y*p.w+x)*4;out.push(p.data[k],p.data[k+1],p.data[k+2])}return out}
+function tileFeatures(image,box){return tileFeaturesPixels(imagePixels(image),box)}
+
+function matchIcon(features,catalog,descriptor='legacy'){
  // Best sample per item identity; repeated training examples do not compete with each other.
  const items=new Map();
  for(const entry of catalog){const d=distance(features,entry.features),prev=items.get(entry.id);if(!prev||d<prev.d)items.set(entry.id,{entry,d})}
  const sorted=[...items.values()].sort((a,b)=>a.d-b.d),best=sorted[0],second=sorted[1];
- if(!best||best.d>.085||second&&second.d-best.d<.022)return null;
+ const threshold=descriptor==='tile-mask-v1'?.04:.085,margin=descriptor==='tile-mask-v1'?.012:.022;
+ if(!best||best.d>threshold||second&&second.d-best.d<margin)return null;
  return best.entry;
 }
 function validEntry(e){return !!e&&typeof e.id==='string'&&e.id.length>0&&e.id.length<=80&&Object.hasOwn(R.limits,e.key)&&Number.isSafeInteger(e.multiplier)&&e.multiplier>0&&e.multiplier<=R.limits[e.key]&&Array.isArray(e.features)&&e.features.length===featureSize&&e.features.every(v=>Number.isInteger(v)&&v>=0&&v<=255)}
 function validConfig(c){
- if(!c||!validGrid(c.grid)||!Array.isArray(c.catalog)||!c.catalog.length||c.catalog.length>160||!c.catalog.every(validEntry))return false;
+ if(!c||!['legacy','tile-mask-v1'].includes(c.descriptor??'legacy')||!validGrid(c.grid)||!Array.isArray(c.catalog)||!c.catalog.length||c.catalog.length>160||!c.catalog.every(validEntry))return false;
  const known=new Map();for(const e of c.catalog){const tag=e.key+':'+e.multiplier;if(known.has(e.id)&&known.get(e.id)!==tag)return false;known.set(e.id,tag)}return true;
 }
 function aggregate(observations,unknown=0){
@@ -94,8 +130,10 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
   for(let i=0;i<images.length;i++){
    const image=await decode(images[i].file);
    try{
-    for(const cell of cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight)){
-     const item=matchIcon(iconFeatures(image,cell),cfg.catalog);if(!item){unknown++;continue}
+    const automatic=cfg.descriptor==='tile-mask-v1',pixels=automatic?imagePixels(image):null,regions=automatic?autoTilesPixels(pixels.data,pixels.w,pixels.h):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
+    if(!regions.length){unknown++;continue}
+    for(const cell of regions){
+     const item=matchIcon(automatic?tileFeaturesPixels(pixels,cell):iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
      const canvas=quantityCrop(image,cell),result=await worker.recognize(canvas);
      observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
     }
@@ -105,6 +143,6 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
   return aggregate(observations,unknown);
  }finally{try{await worker?.terminate()}finally{running=false}}
 }
-const api={key,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
+const api={key,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.K2487Recognition=api;
 })(globalThis);
