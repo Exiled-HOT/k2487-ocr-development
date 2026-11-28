@@ -55,6 +55,27 @@ function autoTilesPixels(data,w,h){
  }
  return out.sort((a,b)=>a.y-b.y||a.x-b.x);
 }
+
+function recoverTiles(p){
+ const {data,w,h}=p,bs=autoTilesPixels(data,w,h);if(!bs.length)return bs;
+ const median=a=>{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2},groups=[];
+ for(const b of bs){let g=groups.find(g=>Math.abs(median(g.map(t=>t.y))-b.y)<.025*w);if(!g){g=[];groups.push(g)}g.push(b)}
+ const ys=groups.map(g=>Math.round(median(g.map(t=>t.y)))),sz=Math.round(median(bs.map(t=>t.w))),ht=Math.round(median(bs.map(t=>t.h))),steps=ys.slice(1).map((v,i)=>v-ys[i]).filter(d=>d>.20*w&&d<.26*w),step=steps.length?median(steps):0;
+ if(step)for(let i=1;i<ys.length;i++){const d=ys[i]-ys[i-1];if(d>1.85*step&&d<2.15*step)groups.push([{x:0,y:Math.round((ys[i]+ys[i-1])/2),w:sz,h:ht}])}
+ const bg=[];for(let k=0;k<3;k++){const a=[];for(let y=Math.floor(h*.30);y<h;y+=4)for(let x=Math.floor(w*.26);x<Math.floor(w*.27);x+=2)a.push(data[(y*w+x)*4+k]);bg.push(median(a))}
+ const occupied=(x0,y0,x1,y1)=>{let n=0,total=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const k=(y*w+x)*4;if(Math.max(Math.abs(bg[0]-data[k]),Math.abs(bg[1]-data[k+1]),Math.abs(bg[2]-data[k+2]))>24)n++;total++}return total?n/total:1};
+ const out=[...bs];for(const g of groups){const y=Math.round(median(g.map(b=>b.y))),hh=Math.round(median(g.map(b=>b.h)));if(y+hh>h||y<.075*h)continue;
+  for(const c of [.146,.388,.63,.872]){const center=c*w;if(out.some(b=>Math.abs(b.y-y)<.025*w&&Math.abs(b.x+b.w/2-center)<.09*w))continue;const other=bs.filter(b=>Math.abs(b.x+b.w/2-center)<.09*w),x=Math.round(other.length?median(other.map(b=>b.x)):center-sz/2),ww=Math.round(other.length?median(other.map(b=>b.w)):sz);if(x<0||x+ww>w)continue;
+   if(occupied(x+Math.round(.15*ww),y+Math.round(.15*hh),x+Math.round(.85*ww),y+Math.round(.85*hh))>.85&&occupied(Math.max(0,x-Math.round(.08*ww)),y+Math.round(.2*hh),x,y+Math.round(.8*hh))<.4)out.push({x,y,w:ww,h:hh,qty:{x:x+ww*.34,y:y+hh*.73,w:ww*.64,h:hh*.25}})
+  }
+ }return out.sort((a,b)=>a.y-b.y||a.x-b.x)
+}
+function matchAligned(p,box,catalog){
+ const direct=matchIcon(tileFeaturesPixels(p,box),catalog,'tile-mask-v1');if(direct)return direct;
+ const best=new Map();for(const dx of [-2,0,2])for(const dy of [-2,0,2]){const x=box.x+dx,y=box.y+dy;if(x<0||y<0||x+box.w>p.w||y+box.h>p.h)continue;const f=tileFeaturesPixels(p,{...box,x,y});for(const entry of catalog){const d=distance(f,entry.features),prev=best.get(entry.id);if(!prev||d<prev.d)best.set(entry.id,{entry,d})}}
+ const ranked=[...best.values()].sort((a,b)=>a.d-b.d);return ranked.length&&ranked[0].d<=.028&&(!ranked[1]||ranked[1].d-ranked[0].d>=.012)?ranked[0].entry:null
+}
+
 function imagePixels(image){const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);return {data:ctx.getImageData(0,0,w,h).data,w,h}}
 function autoTiles(image){const p=imagePixels(image);return autoTilesPixels(p.data,p.w,p.h)}
 function tileFeaturesPixels(p,box){const out=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const u=(i+.5)/16,v=(j+.5)/16;if(v>.75&&u>.36||v<.18&&u>.80){out.push(128,128,128);continue}const x=Math.min(p.w-1,Math.floor(box.x+u*box.w)),y=Math.min(p.h-1,Math.floor(box.y+v*box.h)),k=(y*p.w+x)*4;out.push(p.data[k],p.data[k+1],p.data[k+2])}return out}
@@ -141,26 +162,31 @@ let running=false;
 async function scanBatch(images,{onProgress=()=>{}}={}){
  if(running)throw Error('Recognition already running.');
  const cfg=loadConfig();if(!cfg)throw Error('Open Calibrate backup scanner and train the grid and icon catalog first.');
- if(!root.Tesseract?.createWorker)throw Error('Local OCR files are missing. Follow BACKUP-OCR.md to install them.');
+ if(cfg.descriptor!=='tile-mask-v1'&&!root.Tesseract?.createWorker)throw Error('Local OCR files are missing. Follow BACKUP-OCR.md to install them.');
  if(!Array.isArray(images)||!images.length||images.length>8)throw Error('Select up to eight screenshots.');
  running=true;let worker;
  const observations=[];let unknown=0;
  const absolute=p=>new URL(p,location.href).href;
  try{
+  async function getWorker(){if(worker)return worker;if(!root.Tesseract?.createWorker)return null;
   worker=await root.Tesseract.createWorker('eng',1,{workerPath:absolute('./node_modules/tesseract.js/dist/worker.min.js'),corePath:absolute('./node_modules/tesseract.js-core/'),langPath:absolute('./node_modules/@tesseract.js-data/eng/4.0.0_best_int/'),workerBlobURL:false,gzip:true});
   await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.,KkMmBb',user_defined_dpi:'300'});
+return worker;}
   for(let i=0;i<images.length;i++){
    const image=await decode(images[i].file);
    try{
-    const automatic=cfg.descriptor==='tile-mask-v1',pixels=automatic?imagePixels(image):null,regions=automatic?autoTilesPixels(pixels.data,pixels.w,pixels.h):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
+    const automatic=cfg.descriptor==='tile-mask-v1',pixels=automatic?imagePixels(image):null,regions=automatic?recoverTiles(pixels):cells(cfg.grid,image.width||image.naturalWidth,image.height||image.naturalHeight);
     if(!regions.length){unknown++;continue}
     for(const cell of regions){
-     const item=matchIcon(automatic?tileFeaturesPixels(pixels,cell):iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
+     const item=automatic?matchAligned(pixels,cell,cfg.catalog):matchIcon(iconFeatures(image,cell),cfg.catalog,cfg.descriptor);if(!item){unknown++;continue}
      if(automatic){
-      const a=await worker.recognize(whiteQuantityCrop(image,cell,0)),b=await worker.recognize(whiteQuantityCrop(image,cell,1));
+      const fast=root.K2487DigitReader?.read(pixels,cell)??null;
+      if(fast!==null){observations.push({item,count:fast,confidence:80});continue}
+      const ocr=await getWorker();if(!ocr){observations.push({item,count:null,confidence:0});continue}
+      const a=await ocr.recognize(whiteQuantityCrop(image,cell,0)),b=await ocr.recognize(whiteQuantityCrop(image,cell,1));
       observations.push({item,...quantityConsensus(a.data,b.data)});
      }else{
-      const result=await worker.recognize(quantityCrop(image,cell));observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
+      const ocr=await getWorker();if(!ocr)throw Error('Local OCR dependency unavailable.');const result=await ocr.recognize(quantityCrop(image,cell));observations.push({item,count:parseQuantity(result.data.text),confidence:result.data.confidence});
      }
     }
    }finally{image.close?.()}
@@ -169,6 +195,6 @@ async function scanBatch(images,{onProgress=()=>{}}={}){
   return aggregate(observations,unknown);
  }finally{try{await worker?.terminate()}finally{running=false}}
 }
-const api={key,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
+const api={key,recoverTiles,matchAligned,readInteger,quantityConsensus,whiteQuantityCrop,autoTilesPixels,autoTiles,tileFeaturesPixels,tileFeatures,parseQuantity,validGrid,cells,descriptor,distance,matchIcon,validConfig,aggregate,iconFeatures,quantityCrop,decode,loadConfig,saveConfig,scanBatch};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.K2487Recognition=api;
 })(globalThis);
