@@ -1,0 +1,9 @@
+# K2487 Vision V5 — independent local prototype
+Read-only Python/OpenCV competitor to the engineer's implementation. No paid APIs, hosting, or production writes. Python is for development; browser integration is deferred. Reuses frozen V4 masked icon features and generic digit shapes. Contour geometry, highlighted-tab gating, alignment search and two-pass digit reader. Supports Resources and Speedups only; unrecognized tabs rejected, unknown quantities deferred, all totals require complete inventory confirmation. Missing screenshot pages cannot be proven absent. Badge and color cross-check classifiers, text-label OCR, PaddleOCR and browser port are not implemented.
+
+Install: python -m pip install -r requirements.txt
+Run: python vision.py screenshot1.png screenshot2.png --out results.json
+Benchmark: python benchmark.py --expected expected.json --csv results.csv screenshot1.png screenshot2.png
+Expected JSON is a map of canonical field name to whole total (speedups in minutes).
+
+Local prototype QA on previously supplied tuning screenshots, not a new holdout: desktop 12/13 fields exact (Training deferred); phone 9/11 exact (Wood and third chest deferred); zero incorrect non-null candidate totals within the verified subset; 13/13 unsupported tabs rejected, exact duplicate page invariance on both sets, synthetic overlap/denomination and conflict checks passed. Local run ~0.6–0.7 s for each three-image batch on the test environment; not device benchmarks. No player screenshots or quantities stored in this branch. Use a fresh held-out batch with the same fixture labels and metrics to compare V4, V5 and engineer versions. Compare item recognition, count, exact full totals, false candidates, deferred fields, p50/p95 time and memory on identical hardware. Keep V4 as live fallback.
