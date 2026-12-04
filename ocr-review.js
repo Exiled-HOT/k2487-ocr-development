@@ -8,14 +8,14 @@ function profileId(profile){return JSON.stringify([String(profile?.member??'').t
 function consolidate(candidates){
  const grouped=new Map(),unknown=[];
  for(const c of candidates){
-  if(!c||!valid(c.key,c.quantity)){unknown.push(String(c?.key??'Unknown item').slice(0,80));continue}
+  if(!c||(!valid(c.key,c.quantity)&&!(Object.hasOwn(limits,c.key)&&c.incomplete===true))){unknown.push(String(c?.key??'Unknown item').slice(0,80));continue}
   const group=grouped.get(c.key)??[];group.push(c);grouped.set(c.key,group)
  }
  const rows=[];
  for(const [key,group] of grouped){
-  const quantities=[...new Set(group.map(c=>c.quantity))];
-  const uncertain=quantities.length>1||group.some(c=>!Number.isFinite(c.confidence)||c.confidence<0.95||c.confidence>1)||quantities[0]===0;
-  rows.push({key,quantity:quantities.length===1?quantities[0]:null,confirmed:!uncertain,reason:quantities.length>1?'Conflicting totals: '+quantities.join(' / '):uncertain?'Verify quantity':'Review',alternatives:quantities});
+  const quantities=[...new Set(group.filter(c=>valid(key,c.quantity)).map(c=>c.quantity))],incomplete=group.some(c=>c.incomplete===true)||quantities.length>1;
+  const uncertain=incomplete||group.some(c=>c.needsFullTotal===true||!Number.isFinite(c.confidence)||c.confidence<0.95||c.confidence>1)||quantities[0]===0;
+  rows.push({key,quantity:!incomplete&&quantities.length===1?quantities[0]:null,confirmed:!uncertain,incomplete,reason:incomplete?'Enter complete total or skip':group.find(c=>c.reason)?.reason?.slice(0,120)??(uncertain?'Confirm complete total':'Review'),alternatives:quantities});
  }
  return {rows,unknown};
 }

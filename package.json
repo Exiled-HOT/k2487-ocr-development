@@ -1,0 +1,13 @@
+{
+  "name": "k2487-ocr-backup",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/ocr-review.test.cjs && node tests/ocr-backup.test.cjs && node tests/ocr-catalog.test.cjs && node tests/ocr-digit-reader.test.cjs"
+  },
+  "dependencies": {
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0",
+    "@tesseract.js-data/eng": "1.0.0"
+  }
+}

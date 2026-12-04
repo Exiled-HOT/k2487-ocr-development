@@ -1,0 +1,41 @@
+const A=require('node:assert/strict'),E=require('../ocr-backup.js');
+const f=n=>Array(16*16*3).fill(n),item=(id,key,multiplier,n)=>({id,key,multiplier,features:f(n)});
+const a=item('bread10k','Bread',10000,50),b=item('bread100k','Bread',100000,150),c=item('hammer','hammers',1,220);
+const g={x:.1,y:.2,w:.8,h:.6,cols:4,rows:3,split:.72,aspect:.5};
+A.equal(E.parseQuantity('1.2M'),1200000);A.equal(E.parseQuantity('1,234'),1234);A.equal(E.parseQuantity('1.5'),null);A.equal(E.parseQuantity('12O'),null);A.equal(E.parseQuantity('1,5M'),null);A.equal(E.parseQuantity('0'),0);A.equal(E.parseQuantity('9.99B'),9990000000);
+A.equal(E.cells(g,500,1000).length,12);A.equal(E.cells(g,500,1000)[0].x,50);A.throws(()=>E.cells(g,1000,1000));
+A.equal(E.matchIcon(f(51),[a,b,c]).id,a.id);A.equal(E.matchIcon(f(100),[a,b,c]),null);A.equal(E.matchIcon(f(53),[a,item('ambiguous','held',1,54)]),null);
+A.ok(E.validConfig({grid:g,catalog:[a,b,c]}));A.equal(E.validConfig({grid:g,catalog:[a,{...a,multiplier:2}]}),false);
+const o=(item,count,confidence=99)=>({item,count,confidence});
+let rows=E.aggregate([o(a,4),o(a,4),o(b,3),o(c,7)]);
+A.equal(rows.find(x=>x.key==='Bread').quantity,340000);A.equal(rows.find(x=>x.key==='hammers').quantity,7);A.ok(rows.every(x=>x.confidence<.95));
+rows=E.aggregate([o(a,4),o(a,5),o(b,3),o(c,7)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);A.equal(rows.find(x=>x.key==='hammers').quantity,7);
+rows=E.aggregate([o(a,4),o(b,null),o(c,7)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);
+rows=E.aggregate([o(a,4,20)]);A.equal(rows.find(x=>x.key==='Bread').incomplete,true);
+console.log('PASS: strict quantities, calibrated geometry, icon thresholds and ambiguity, identity deduplication, denomination aggregation, conflict blocking and low-confidence rejection');
+
+const q=(text,confidence)=>({text,confidence});
+A.deepEqual(E.quantityConsensus(q('7,584',80),q('7584',35)),{count:7584,confidence:80});
+A.deepEqual(E.quantityConsensus(q('193',99),q('793',96)),{count:null,confidence:0});
+A.deepEqual(E.quantityConsensus(q('450',10),q('450',30)),{count:null,confidence:0});
+A.deepEqual(E.quantityConsensus(q('1.2M',99),q('1200000',99)),{count:null,confidence:0});
+A.equal(E.readInteger('1,23'),null);
+A.equal(E.readInteger('0'),0);
+console.log('PASS: dual-reading agreement, disagreement rejection, confidence and strict integer checks');
+
+A.deepEqual(E.normalizedTileDimensions(738,1600),{w:880,h:1908});
+A.deepEqual(E.normalizedTileDimensions(872,1478),{w:872,h:1478});
+A.deepEqual(E.normalizedTileDimensions(400,100000),{w:400,h:100000});
+A.deepEqual(E.normalizedTileDimensions(300,600),{w:300,h:600});
+console.log('PASS: proportional phone normalization and bounded dimensions');
+
+const validCopy=E.aggregate([o(a,4),o(a,null,0),o(b,3)]);
+A.equal(validCopy.find(x=>x.key==='Bread').quantity,340000);
+A.equal(validCopy.find(x=>x.key==='Bread').needsFullTotal,true);
+const unresolved=E.aggregate([o(a,4),o(b,null,0)]);
+A.equal(unresolved.find(x=>x.key==='Bread').incomplete,true);
+const disagree=E.aggregate([o(a,4),{...o(a,null,0),possibleCounts:[5]}]);
+A.equal(disagree.find(x=>x.key==='Bread').incomplete,true);
+A.equal(E.aggregate([o(a,4),{...o(a,null,0),conflict:true}]).find(x=>x.key==='Bread').quantity,null);
+A.equal(E.aggregate([o(a,4)],0,['Bread']).find(x=>x.key==='Bread').incomplete,true);
+console.log('PASS: unreadable duplicate recovery, disagreement blocking, suspected missing stack blocking');
